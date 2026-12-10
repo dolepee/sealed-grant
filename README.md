@@ -13,7 +13,7 @@ npm ci --prefix portal-core --ignore-scripts --no-audit --no-fund
 node portal-server/server.mjs
 ```
 
-Open http://127.0.0.1:8788. Choose **Check a supplier receipt · no wallet**, then **Check receipt A**. This reads the existing Arc testnet settlement and its Morse file; no wallet or transaction is needed. If your Node host requires an existing HTTPS proxy, current Node releases support starting with `NODE_USE_ENV_PROXY=1`.
+Open http://127.0.0.1:8788. Choose **Check this round’s supplier files**, then **Check receipt A**. This reads the existing Arc testnet settlement and its Morse file; no wallet or transaction is needed. If your Node host requires an existing HTTPS proxy, current Node releases support starting with `NODE_USE_ENV_PROXY=1`.
 
 The buyer uses **Share a funded round** with the original public terms and the actual funded testnet contract. The generated link keeps the scope in the URL fragment; only the contract address is sent to the API for this check. Anyone you forward it to can read those terms.
 
