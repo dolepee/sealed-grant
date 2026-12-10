@@ -1,0 +1,21 @@
+{
+  "name": "portal-core",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test-browser.cjs",
+    "build": "esbuild entry.js --platform=browser --target=es2022 --bundle --minify --metafile=metafile.json --outfile=portal-core.js && node notices.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "buffer": "6.0.3",
+    "esbuild": "0.25.12",
+    "ethers": "6.15.0",
+    "tlock-js": "0.9.0"
+  },
+  "private": true
+}
