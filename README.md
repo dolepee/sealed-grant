@@ -19,6 +19,8 @@ The buyer uses **Share a funded round** with the original public terms and the a
 
 A supplier can prepare a bid locally, approve only the encrypted storage payload, then separately register with their own wallet. An opener can independently check the registered encrypted offer and use the timed opening, then explicitly request an Arc transaction. **The local server starts with uploads disabled.** Automated UI tests simulate wallet prompts. Separate testnet runs exercised real storage and registration; the ordinary MetaMask registration below is not an end-to-end award. See [portal server setup and limits](portal-server/README.md). The plaintext price and salt never go to the upload API.
 
+If you decline the registration wallet prompt or refresh the same tab after a confirmed encrypted upload, reconnect the original bidder wallet and choose **Review registration in wallet**. The desk reuses the original registration metadata, not a second upload; it does not store your price, salt or wallet signature. An upload that never returned a known result, an uncertain wallet send, a different registration, or a closed registration window cannot be retried from this flow. Check the public record and ask the operator to reconcile if needed. The progress record is local to this browser tab; closing it or clearing site data is not recoverable through this feature.
+
 ## Try it without a wallet
 
 Open [index.html](index.html) locally for the recorded award and refund. The [practice desk](practice.html) is a simulation and never writes to a chain.

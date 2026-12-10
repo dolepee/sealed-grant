@@ -9,7 +9,7 @@ export PYTHONDONTWRITEBYTECODE=1
 node --test test.cjs tests/share.test.cjs portal-picker.test.cjs
 npm test --prefix portal-server
 if [ -n "${PLAYWRIGHT_CORE:-}" ]; then
-    node --test portal-ui.test.cjs tests/outcome-home.test.cjs
+    node --test portal-ui.test.cjs portal-resume.test.cjs tests/outcome-home.test.cjs
     PLAYWRIGHT_PATH="$PLAYWRIGHT_CORE" CHROME_PATH="${CHROMIUM:-}" npm test --prefix portal-core
     node tests/portal-server-browser.cjs
 else
