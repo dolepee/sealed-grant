@@ -46,8 +46,8 @@ const manifest = require('../proof/evidence/manifest.json');
       if(url.pathname.startsWith('/api/')) previewCredentials.push((await route.request().allHeaders()).cookie||'');
       return route.continue();
     });
-    await p.goto(origin+'/');
-    await p.getByRole('link',{name:/^Verify an award$/}).click();
+    // The bundled ciphertext belongs to the historical round, not the current homepage feature.
+    await p.goto(origin+'/portal.html#'+new URLSearchParams({contract,scope:manifest.scope,terms:manifest.bidScope}));
     await p.waitForFunction(()=>document.getElementById('stage').textContent.includes('Finalized'));
     assert.equal(await p.locator('#terms').textContent(),manifest.bidScope);
     assert(!await p.locator('#offer').isVisible());

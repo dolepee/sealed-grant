@@ -4,6 +4,8 @@
 
 A buyer sets one scope, prequalifies two suppliers, and escrows the maximum advance on Arc testnet. Suppliers submit prices sealed until a public drand round. When both offers open correctly, the lower bid receives the advance and the buyer gets the balance. If a bid is missing or cannot open, the remaining bidder cannot win by default; after expiry the buyer can recover the escrow.
 
+The [Dec 10 browser-round record](proof/FRESH-BROWSER-ROUND.md) lists the two registrations, Morse blob identifiers, opening transactions and final transfers. The rehearsal used a temporary write-enabled testnet operator and dedicated test signers. The permanent preview remains read only.
+
 ## Run the linked supplier desk
 
 From a checkout with Node 24.5+ or 26, install the pinned dependencies and start the local service:
