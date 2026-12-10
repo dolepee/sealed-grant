@@ -1,0 +1,61 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const root = path.resolve(__dirname, '..');
+const sponsor = '0x' + 'a'.repeat(40);
+const scope = '0x' + 'c'.repeat(64);
+const terms = 'Same public accessibility brief.\r\nIlorin and São Paulo.\n';
+const live = {ok:true,chainId:5042002,contract:sponsor,scope,funded:true,done:false,now:1796896188,cutoff:1796899788,budget:'100000',block:76575759};
+(async () => {
+  const browser = await chromium.launch({headless:true,executablePath:process.env.CHROMIUM});
+  try {
+    const page = await browser.newPage({viewport:{width:375,height:840}});
+    let result = live;
+    const outbound = [], pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+    await page.route('**/*', async route => {
+      const u = new URL(route.request().url());
+      assert.equal(u.origin,'http://localhost:9170');
+      outbound.push([route.request().method(),u.pathname,u.search]);
+      if (u.pathname === '/api/round') return route.fulfill({json:result});
+      if (u.pathname === '/portal-core.js') return route.fulfill({contentType:'text/javascript',body:'window.SealedGrantPortalCore={scopeHash(t){return t==='+JSON.stringify(terms)+'?'+JSON.stringify(scope)+':"0x"+"f".repeat(64)}}'});
+      const name = {'/share.html':'share.html','/share.js':'share.js','/round.css':'round.css'}[u.pathname];
+      if (!name) return route.abort();
+      return route.fulfill({path:path.join(root,name)});
+    });
+    await page.goto('http://localhost:9170/share.html');
+    await page.getByLabel('Funded round address').fill(sponsor);
+    await page.locator('#terms-file').setInputFiles({name:'brief.txt',mimeType:'text/plain',buffer:Buffer.from(terms)});
+    await page.getByRole('button',{name:'Verify and create link'}).click();
+    assert.match(await page.locator('#share-status').innerText(), /safe to share publicly/);
+    await page.locator('#confirm-public').check();
+    const submit = async pattern => {
+      await page.getByRole('button',{name:'Verify and create link'}).click();
+      await page.waitForFunction(rx => new RegExp(rx).test(document.getElementById('share-status').textContent),pattern);
+    };
+    await submit('funded scope matches');
+    const url = new URL(await page.locator('#share-link').inputValue());
+    const hash = new URLSearchParams(url.hash.slice(1));
+    assert.equal(url.pathname,'/portal.html');
+    assert.deepEqual(Object.fromEntries(hash.entries()),{contract:sponsor,scope,terms});
+    assert.match(await page.locator('#round-summary').innerText(),/0.1 test USDC funded/);
+    await page.locator('#terms-file').setInputFiles({name:'replacement.txt',mimeType:'text/plain',buffer:Buffer.from(terms.replace('\r\n','\n'))});
+    assert(!await page.locator('#share-result').isVisible());
+    await submit('exact terms do not match');
+    assert(!await page.locator('#share-result').isVisible());
+    await page.locator('#terms-file').setInputFiles({name:'brief.txt',mimeType:'text/plain',buffer:Buffer.from(terms)});
+    result={...live,cutoff:live.now};
+    await submit('not both funded and open');
+    result={...live,funded:false};
+    await submit('not both funded and open');
+    assert(!await page.locator('#share-result').isVisible());
+    const calls=outbound.filter(([,p])=>p==='/api/round');
+    assert.equal(calls.length,4);
+    for(const [method,,query] of calls) assert.deepEqual([method,query],['GET','?contract='+sponsor]);
+    assert.deepEqual(pageErrors,[]);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    console.log('Sponsor link on 375px: exact bytes, consent, funded checks, cutoff, and no terms sent to the server PASS.');
+  } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1});
