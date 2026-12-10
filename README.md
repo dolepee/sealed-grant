@@ -1,5 +1,7 @@
 # Sealed Grant
 
+[Open the public testnet preview](https://sealed-grant-portal.qdworld001.workers.dev/) to verify the award and refund rounds without an account or wallet. Open either outcome and select **Check receipt A** or **Check receipt B** to compare the Morse file with its Arc registration. The hosted preview is read only; new encrypted uploads require an operator running the local service.
+
 A buyer sets one scope, prequalifies two suppliers, and escrows the maximum advance on Arc testnet. Suppliers submit prices sealed until a public drand round. When both offers open correctly, the lower bid receives the advance and the buyer gets the balance. If a bid is missing or cannot open, the remaining bidder cannot win by default; after expiry the buyer can recover the escrow.
 
 ## Run the linked supplier desk
