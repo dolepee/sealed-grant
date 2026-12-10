@@ -36,15 +36,18 @@ const manifest = require('../proof/evidence/manifest.json');
   const origin='http://127.0.0.1:'+s.address().port;
   const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM});
   try {
-    const p=await b.newPage({viewport:{width:390,height:860}});
-    const requests=[];
-    await p.route('**/*',route => {
+    const cx=await b.newContext({viewport:{width:390,height:860}});
+    await cx.addCookies([{name:'testPreviewSession',value:'fixture-auth',url:origin}]);
+    const p=await cx.newPage();
+    const requests=[], previewCredentials=[];
+    await p.route('**/*',async route => {
       const url=new URL(route.request().url());
       if(url.origin!==origin){requests.push(url.origin);return route.abort();}
+      if(url.pathname.startsWith('/api/')) previewCredentials.push((await route.request().allHeaders()).cookie||'');
       return route.continue();
     });
     await p.goto(origin+'/');
-    await p.getByRole('link',{name:'Inspect a closed round'}).click();
+    await p.getByRole('link',{name:'Inspect the award round'}).click();
     await p.waitForFunction(()=>document.getElementById('stage').textContent.includes('Finalized'));
     assert.equal(await p.locator('#terms').textContent(),manifest.bidScope);
     assert(!await p.locator('#offer').isVisible());
@@ -61,6 +64,7 @@ const manifest = require('../proof/evidence/manifest.json');
     await p.goto(crafted.href);
     await p.waitForFunction(()=>document.getElementById('content').hidden && !document.getElementById('status').textContent.includes('Reading'));
     assert.deepEqual(requests,[]);
+    assert(previewCredentials.length>=1&&previewCredentials.every(c=>c.includes('testPreviewSession=fixture-auth')),'same-origin preview requests must retain the access session');
     console.log('Integrated 390px browser / real HTTP server / bundled Keccak / recorded Morse ciphertext PASS. Fixture state only, no signatures or outbound network.');
   } finally { await b.close(); await new Promise(r=>s.close(r)); }
 })().catch(e=>{console.error(e);process.exitCode=1});
