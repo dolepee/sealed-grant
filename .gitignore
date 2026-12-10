@@ -8,3 +8,4 @@ revision-study/out/
 .env
 .env.*
 !.env.example
+.wrangler/

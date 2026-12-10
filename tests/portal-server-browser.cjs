@@ -54,6 +54,8 @@ const manifest = require('../proof/evidence/manifest.json');
     assert.equal(await p.locator('#actions button').count(),0);
     await p.getByRole('button',{name:'Check receipt A'}).click();
     await p.waitForFunction(()=>document.getElementById('receiptResult').textContent.includes('CIPHERTEXT_AND_HEADER_MATCH'));
+    assert.match(await p.locator('#receiptStatus').textContent(),/matches its Arc registration/);
+    assert.equal(await p.locator('#receiptDetails').getAttribute('open'),null);
     const receipt=await p.request.get(origin+'/api/receipt?contract='+contract+'&slot=A');
     assert.equal(receipt.status(),200);
     const proof=await receipt.json();

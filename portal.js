@@ -44,8 +44,37 @@ function progress(v,k,r){
  if(v.done||!v.funded||v.now>=v.cutoff)return 'Your encrypted upload was saved, but registration is no longer available. An upload alone is not a bid.';
  return 'Encrypted upload saved in this tab. Resume the original registration; no second upload or payment is needed. Keep this tab open until Arc confirms.';
 }
+function receiptStatus(text,result=null){
+ $('receiptStatus').textContent=text;
+ const panel=$('receiptDetails');panel.hidden=!result;panel.open=false;
+ $('receiptResult').textContent=result?JSON.stringify(result,null,2):'';
+}
+const receiptCopy={
+ CIPHERTEXT_AND_HEADER_MATCH:'The encrypted quote retrieved from Morse matches its Arc registration and the scheduled opening.',
+ STORAGE_READ_UNAVAILABLE:'Morse could not return the file right now. This does not prove an invalid quote.',
+ CIPHERTEXT_DIGEST_MISMATCH:'The file retrieved from Morse does not match its Arc registration.',
+ NOT_REGISTERED_AT_BLOCK:'No registration was present at the Arc block checked.',
+ UNEXPECTED_TIMELOCK_HEADER:'The file does not match the scheduled opening.',
+ INVALID_TIMELOCK_ENVELOPE:'The retrieved file could not be verified as a sealed quote.',
+ ENVELOPE_TOO_LARGE:'The retrieved file exceeds the verifier limit.'
+};
+let receiptQuery=0;
+async function readReceipt(k){
+ const q=++receiptQuery,e=epoch,contract=inv.contract;
+ receiptStatus('Checking supplier '+k+' against Arc and Morse…');
+ try{
+  const r=await(await api('receipt',{contract,slot:k},{signal:AbortSignal.timeout(65000)})).json();
+  if(q!==receiptQuery||e!==epoch)return;
+  const matches=eq(r.contract,contract)&&r.slot===k&&r.decryptionAttempted===false&&Number.isSafeInteger(r.block)&&r.block>0;
+  const outcome=matches&&Object.hasOwn(receiptCopy,r.status)?receiptCopy[r.status]:'The receipt could not be confirmed.';
+  const source=matches?' Arc block '+r.block.toLocaleString('en-US')+'.':'';
+  receiptStatus('Supplier '+k+': '+outcome+source,r);
+ }catch{
+  if(q===receiptQuery&&e===epoch)receiptStatus('Supplier '+k+': the receipt service is unavailable. Nothing was verified. Try again.');
+ }
+}
 function draw(){if(!s)return;const k=slot();prepared=resume(s,k);$('resumeStatus').textContent=progress(s,k,prepared);$('content').hidden=false;$('terms').textContent=inv.terms;$('status').textContent='Terms matched the Arc contract at block '+s.block+'.';const facts=$('facts');facts.replaceChildren();const date=x=>new Date(x*1000).toISOString().replace('T',' ').replace('.000Z',' UTC');for(const [k,v] of Object.entries({'Maximum award':fmt(s.budget)+' test USDC','Sponsor':s.sponsor,'Round contract':s.contract,'Registration closes':date(s.cutoff),'Quotes open':date(s.opens),'Expiry':date(s.expiry),'Tie rule':'Supplier A wins if both valid prices are equal.'})){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;facts.append(a,b)}
-$('identity').textContent=account?(slot()?'Supplier '+slot():'Public opener')+' · '+account:'Not connected';$('connect').hidden=!!account;$('offer').hidden=!canBid();$('register').hidden=!(canBid()&&prepared?.state==='uploaded');$('prepare').disabled=!!prepared||s.storageUpload!==true;$('price').disabled=!!prepared;$('stage').textContent=s.done?'Finalized. Inspect the public receipts below.':!s.funded?'Not funded. Ask the sponsor to fund before the cutoff.':s.now<s.cutoff?'Registration is open. Only the two rostered suppliers can register.'+(s.storageUpload===true?'':' Encrypted upload is unavailable here.') :s.now<s.opens?'Registration has closed. Wait for the scheduled beacon.':canFinish()?'The round can be finalized.': 'The opening window is active. Anyone can open a registered bid.';$('actions').replaceChildren();if(account){for(const k of slots)if(canOpen(k))$('actions').append(btn('Verify then open supplier '+k,()=>open(k)));if(canFinish())$('actions').append(btn(slots.every(opened)?'Review award in wallet':'Review sponsor refund in wallet',finish));}const rs=$('receipts');rs.replaceChildren();for(const k of slots){const p=document.createElement('p');p.textContent='Supplier '+k+' · '+(!reg(k)?'Not registered':opened(k)?'Opened':'Registered')+' · '+s[k];rs.append(p);if(reg(k))rs.append(btn('Check receipt '+k,async()=>{const r=await(await api('receipt',{contract:inv.contract,slot:k})).json();$('receiptResult').textContent=JSON.stringify(r,null,2);}));}}
+$('identity').textContent=account?(slot()?'Supplier '+slot():'Public opener')+' · '+account:'Not connected';$('connect').hidden=!!account;$('offer').hidden=!canBid();$('register').hidden=!(canBid()&&prepared?.state==='uploaded');$('prepare').disabled=!!prepared||s.storageUpload!==true;$('price').disabled=!!prepared;$('stage').textContent=s.done?'Finalized. Inspect the public receipts below.':!s.funded?'Not funded. Ask the sponsor to fund before the cutoff.':s.now<s.cutoff?'Registration is open. Only the two rostered suppliers can register.'+(s.storageUpload===true?'':' Encrypted upload is unavailable here.') :s.now<s.opens?'Registration has closed. Wait for the scheduled beacon.':canFinish()?'The round can be finalized.': 'The opening window is active. Anyone can open a registered bid.';$('actions').replaceChildren();if(account){for(const k of slots)if(canOpen(k))$('actions').append(btn('Verify then open supplier '+k,()=>open(k)));if(canFinish())$('actions').append(btn(slots.every(opened)?'Review award in wallet':'Review sponsor refund in wallet',finish));}const rs=$('receipts');rs.replaceChildren();for(const k of slots){const p=document.createElement('p');p.textContent='Supplier '+k+' · '+(!reg(k)?'Not registered':opened(k)?'Opened':'Registered')+' · '+s[k];rs.append(p);if(reg(k)){const b=document.createElement('button');b.textContent='Check receipt '+k;b.onclick=()=>readReceipt(k);rs.append(b);}}}
 async function act(fn){if(busy)return;busy=true;const e=epoch;try{$('actionStatus').textContent='';await fn();if(e===epoch)draw();}catch(err){if(e===epoch){s=null;prepared=null;$('content').hidden=true;$('status').textContent=(err.message||'Unable to verify')+' Refresh the public record before proceeding.';}}finally{busy=false;}}
 let connectRequest=null;
 async function wallet(prompt=false){
@@ -85,7 +114,7 @@ async function register(){
 }
 async function open(k){await gate(()=>canOpen(k));const v=s.entries[k],e=epoch,loc=inv.contract;const ciphertext=await(await api('envelope',{contract:loc,slot:k})).text();const bid=await C().openBid({contract:loc,bidder:s[k],scope:s.scope,round:s.round,commitment:v.digest,ciphertextSha256:v.ciphertextSha256,ciphertext});require(e===epoch,'Invitation changed.');await gate(()=>canOpen(k)&&eq(s.entries[k].digest,v.digest)&&eq(s.entries[k].blob,v.blob));await announce(await C().sendOpen({provider:boundProvider(),contract:loc,account,bid,blobId:v.blob}));}
 async function finish(){await gate(canFinish);await announce(await C().sendFinish({provider:boundProvider(),contract:inv.contract,account}));}
-$('refresh').onclick=()=>act(load);$('connect').onclick=()=>act(async()=>{await load();account=await wallet(true)});$('prepare').onclick=()=>act(prepare);$('register').onclick=()=>act(register);const reset=()=>{invalidate();$('receiptResult').textContent='';$('actionStatus').textContent='';$('status').textContent='Round or wallet changed. Refresh the public record.'};addEventListener('hashchange',reset);
+$('refresh').onclick=()=>act(load);$('connect').onclick=()=>act(async()=>{await load();account=await wallet(true)});$('prepare').onclick=()=>act(prepare);$('register').onclick=()=>act(register);const reset=()=>{invalidate();++receiptQuery;receiptStatus('');$('actionStatus').textContent='';$('status').textContent='Round or wallet changed. Refresh the public record.'};addEventListener('hashchange',reset);
 const registry=new Map(),byObject=new WeakMap(),picker=$('walletPicker');let selected=null,detach=()=>{},explicit=false,legacyID='',legacy=(()=>{try{return window.ethereum}catch{return null}})();
 function boundProvider(){const owner=selected,e=epoch;return {request:async args=>{require(owner&&owner===selected&&e===epoch,'Wallet changed before approval.');const out=await owner.request(args);require(owner===selected&&e===epoch,'Wallet changed during approval; inspect your wallet before retrying.');return out;}};}
 function choose(id,manual=false){
