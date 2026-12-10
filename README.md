@@ -17,6 +17,15 @@ Open [index.html](index.html) locally for the recorded award and refund. The [pr
 
 In the award round, the higher bid was opened first. A read-only call to settle before the lower bid opened was refused. Payment followed only after both opened. The live refund was a separate empty round, not this award round.
 
+## What happened before the source was published
+
+* **9 December 2026, 22:33 UTC:** Registration closed for the funded test round. The two recorded Arc registrations bind distinct suppliers to their encrypted Morse/Walrus files.
+* **22:36 UTC:** Quicknet round 34684132 reached its opening time. The higher offer was opened first; an attempt to settle with just that offer was refused in a read-only chain call.
+* **22:39:05 UTC:** After the second opening, Arc recorded payment to the lower bidder and returned the remaining escrow to the sponsor.
+* **22:43:19 UTC:** Arc recorded the full refund on a separate round with no submissions.
+
+These are dated product milestones, not backdated Git history. [Reproduce the saved and live checks](proof/README.md).
+
 ## Operate a new testnet round
 
 1. **Buyer:** Use the [unsigned sponsor planner](sponsor/README.md) to set the exact scope, two bidders, cap, cutoff, Quicknet round and refund time. Review the plan before separately deploying, approving and funding.
