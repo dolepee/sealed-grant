@@ -50,7 +50,7 @@ function receiptStatus(text,result=null){
  $('receiptResult').textContent=result?JSON.stringify(result,null,2):'';
 }
 const receiptCopy={
- CIPHERTEXT_AND_HEADER_MATCH:'The encrypted quote retrieved from Morse matches its Arc registration and the scheduled opening.',
+ CIPHERTEXT_AND_HEADER_MATCH:'The encrypted file from Morse matches its Arc registration. Its time-lock header targets the scheduled opening round.',
  STORAGE_READ_UNAVAILABLE:'Morse could not return the file right now. This does not prove an invalid quote.',
  CIPHERTEXT_DIGEST_MISMATCH:'The file retrieved from Morse does not match its Arc registration.',
  NOT_REGISTERED_AT_BLOCK:'No registration was present at the Arc block checked.',
@@ -67,7 +67,14 @@ async function readReceipt(k){
   if(q!==receiptQuery||e!==epoch)return;
   const matches=eq(r.contract,contract)&&r.slot===k&&r.decryptionAttempted===false&&Number.isSafeInteger(r.block)&&r.block>0;
   const outcome=matches&&Object.hasOwn(receiptCopy,r.status)?receiptCopy[r.status]:'The receipt could not be confirmed.';
-  const source=matches?' Arc block '+r.block.toLocaleString('en-US')+'.':'';
+  let source='';
+  if(matches&&Object.hasOwn(receiptCopy,r.status)){
+   const block='Arc block '+r.block.toLocaleString('en-US');
+   if(r.status==='NOT_REGISTERED_AT_BLOCK')source=' Checked at '+block+'.';
+   else if(typeof r.openedAtBlock==='boolean')source=' At '+block+', this quote '+(r.openedAtBlock?'had already been opened onchain.':'had not been opened onchain.');
+   else source=' Opening status was not verified for '+block+'.';
+   source+=' This check did not decrypt a quote.';
+  }
   receiptStatus('Supplier '+k+': '+outcome+source,r);
  }catch{
   if(q===receiptQuery&&e===epoch)receiptStatus('Supplier '+k+': the receipt service is unavailable. Nothing was verified. Try again.');
@@ -114,7 +121,11 @@ async function register(){
 }
 async function open(k){await gate(()=>canOpen(k));const v=s.entries[k],e=epoch,loc=inv.contract;const ciphertext=await(await api('envelope',{contract:loc,slot:k})).text();const bid=await C().openBid({contract:loc,bidder:s[k],scope:s.scope,round:s.round,commitment:v.digest,ciphertextSha256:v.ciphertextSha256,ciphertext});require(e===epoch,'Invitation changed.');await gate(()=>canOpen(k)&&eq(s.entries[k].digest,v.digest)&&eq(s.entries[k].blob,v.blob));await announce(await C().sendOpen({provider:boundProvider(),contract:loc,account,bid,blobId:v.blob}));}
 async function finish(){await gate(canFinish);await announce(await C().sendFinish({provider:boundProvider(),contract:inv.contract,account}));}
-$('refresh').onclick=()=>act(load);$('connect').onclick=()=>act(async()=>{await load();account=await wallet(true)});$('prepare').onclick=()=>act(prepare);$('register').onclick=()=>act(register);const reset=()=>{invalidate();++receiptQuery;receiptStatus('');$('actionStatus').textContent='';$('status').textContent='Round or wallet changed. Refresh the public record.'};addEventListener('hashchange',reset);
+$('refresh').onclick=()=>act(load);$('connect').onclick=()=>act(async()=>{await load();account=await wallet(true)});$('prepare').onclick=()=>act(prepare);$('register').onclick=()=>act(register);const reset=()=>{invalidate();++receiptQuery;receiptStatus('');$('actionStatus').textContent='';$('status').textContent='Round or wallet changed. Refresh the public record.'};// A different fragment is an entirely new invitation, not an in-page section.
+ // Dispose old fetches, selected account, wallet callbacks and pending paints. The
+ // fresh document loads the current invitation read-only; it never calls connect().
+ // Same-tab upload journals survive; unresolved prior sends must still reconcile.
+ addEventListener('hashchange',()=>{reset();location.reload();});
 const registry=new Map(),byObject=new WeakMap(),picker=$('walletPicker');let selected=null,detach=()=>{},explicit=false,legacyID='',legacy=(()=>{try{return window.ethereum}catch{return null}})();
 function boundProvider(){const owner=selected,e=epoch;return {request:async args=>{require(owner&&owner===selected&&e===epoch,'Wallet changed before approval.');const out=await owner.request(args);require(owner===selected&&e===epoch,'Wallet changed during approval; inspect your wallet before retrying.');return out;}};}
 function choose(id,manual=false){
