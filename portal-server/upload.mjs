@@ -64,7 +64,16 @@ export async function configuredGate(env){
    const {Ed25519Keypair}=await import('@mysten/sui/keypairs/ed25519');
    const {SuiGrpcClient}=await import('@mysten/sui/grpc');
    const {KeypairAdapter,DefaultWalrusWriteAdapter,morseConfig,uploadRecipientFileFromBytes}=await import('@arcadiasystems/morse-sdk');
-   const k=Ed25519Keypair.fromSecretKey((await readFile(keyfile,'utf8')).trim());requireOk(k.toSuiAddress()===wallet,'PAYER_ADDRESS_MISMATCH');
+   const material=(await readFile(keyfile,'utf8')).trim();
+   let input=material;
+   if(material.startsWith('[')){
+     const list=JSON.parse(material);
+     requireOk(Array.isArray(list)&&list.length===1&&typeof list[0]==='string','INVALID_TESTNET_KEYSTORE');
+     const raw=Buffer.from(list[0],'base64');
+     requireOk(raw.length===33&&raw[0]===0&&raw.toString('base64')===list[0],'INVALID_TESTNET_KEYSTORE');
+     input=raw.subarray(1);
+   }
+   const k=Ed25519Keypair.fromSecretKey(input);requireOk(k.toSuiAddress()===wallet,'PAYER_ADDRESS_MISMATCH');
    const cfg=morseConfig({network:'testnet'}),sui=new SuiGrpcClient({network:'testnet',baseUrl:cfg.rpcUrl});
    const w=DefaultWalrusWriteAdapter.fromConfig({network:'testnet',suiClient:sui,uploadRelay:{host:'https://upload-relay.testnet.walrus.space',sendTip:{max:500}}},k);
    const q=await w.client.storageCost(bytes.length,2);requireOk(q.totalCost<=5000000n,'STORAGE_QUOTE_TOO_HIGH');
