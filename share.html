@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Share a funded round · Sealed Grant</title>
+  <link href="round.css" rel="stylesheet">
+  <script src="portal-core.js" defer></script>
+  <script src="share.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to invitation</a>
+  <header><a href="index.html">◈ Sealed Grant</a><span>ARC TESTNET</span></header>
+  <main id="main">
+    <div class="eyebrow">SPONSOR / INVITATION</div>
+    <h1>Share one funded brief.</h1>
+    <p class="lead">Send both suppliers the same link. They can check the escrow and exact scope before preparing a sealed price.</p>
+    <nav aria-label="Related tasks"><a href="round.html">Prepare a round brief</a><a href="portal.html">Open a round invitation</a></nav>
+    <section aria-labelledby="link-heading">
+      <h2 id="link-heading">Verify a funded round</h2>
+      <p>Use the contract address after deployment and funding, not a predicted address. This page reads Arc testnet; it never signs or sends an invitation for you.</p>
+      <form id="invitation" novalidate>
+        <label for="round-address">Funded round address</label>
+        <input type="text" id="round-address" placeholder="0x…" spellcheck="false" autocomplete="off" required>
+        <label for="terms-file">The exact terms file you used when funding</label>
+        <input type="file" id="terms-file" required>
+        <p id="terms-privacy">Anyone with the link can read these terms. Include no identities, contact details, private bids or keys.</p>
+        <label><input type="checkbox" id="confirm-public" aria-describedby="terms-privacy"> These terms are safe to share publicly.</label>
+        <button type="submit">Verify and create link</button>
+      </form>
+      <p id="share-status" role="status" aria-live="polite"></p>
+      <article id="share-result" hidden>
+        <h3>Ready to share</h3>
+        <p id="round-summary"></p>
+        <label for="share-link">Supplier invitation link</label>
+        <input type="url" id="share-link" readonly>
+        <button id="copy-link" type="button">Copy invitation</button>
+        <a id="open-link" href="portal.html">Open invitation here</a>
+        <p>Send it using a channel your suppliers already trust. A link verifies the posted terms, not the sponsor’s real world identity.</p>
+      </article>
+    </section>
+  </main>
+  <footer>Sealed Grant · A public invitation, never an automatic transaction.</footer>
+</body>
+</html>
