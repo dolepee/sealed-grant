@@ -17,3 +17,17 @@ if(v){if(!/^(?:0|[1-9]\d*)(?:\.\d{1,6})?$/.test(v))msg='Use a positive decimal a
 else {let [w,f='']=v.split('.'),units=BigInt(w)*1000000n+BigInt(f.padEnd(6,'0'));msg=units<=0n?'Price must be greater than zero.':units>100000n?'Above the 0.10 cap. This price would be rejected.':'Within this round’s cap. Draft only; nothing has been sent.'}}
 $('price-result').textContent=msg}
 $('price').oninput=price;$('clear').onclick=()=>{$('price').value='';price();$('price').focus()};window.addEventListener('pageshow',()=>{$('price').value='';price()});window.addEventListener('pagehide',()=>{$('price').value=''});
+
+const sourceRepo='https://github.com/dolepee/sealed-grant';
+const sourceLink=document.createElement('a');
+sourceLink.href=sourceRepo;
+sourceLink.textContent='Source on GitHub';
+document.querySelector('footer')?.append(' · ',sourceLink);
+if(location.protocol==='http:'||location.protocol==='https:'){
+ fetch('./release.json',{credentials:'omit',redirect:'error'})
+  .then(res=>res.ok?res.json():null).then(release=>{
+   if(release?.mode!=='read-only-testnet'||!/^[0-9a-f]{40}$/.test(release.commit))return;
+   sourceLink.href=sourceRepo+'/tree/'+release.commit;
+   sourceLink.textContent='Release source · '+release.commit.slice(0,7);
+  }).catch(()=>{});
+}

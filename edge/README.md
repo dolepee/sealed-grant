@@ -1,7 +1,7 @@
 # One origin, no operator keys
 This private Workers + static assets release serves the actual buyer page, portal scripts and live read-only Arc/Morse API without the Mac. Use the stable workers.dev address; no DNS or separate proxy is required. Only use an account already on Workers Free. No secret bindings, durable state, paid features or scheduled jobs. A workers.dev release is public; inspect the proposed host and obtain approval before deploying.
 
-From repo root, install the locked dependencies and prepare the exact site assets:
+From repo root, install the locked dependencies and prepare the exact site assets from a clean Git commit. The generated `/release.json` records the commit and each static asset’s SHA-256 digest:
 
     npm ci --prefix portal-server
     npm ci --prefix storage
