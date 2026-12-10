@@ -2,6 +2,22 @@
 
 A buyer sets one scope, prequalifies two suppliers, and escrows the maximum advance on Arc testnet. Suppliers submit prices sealed until a public drand round. When both offers open correctly, the lower bid receives the advance and the buyer gets the balance. If a bid is missing or cannot open, the remaining bidder cannot win by default; after expiry the buyer can recover the escrow.
 
+## Run the linked supplier desk
+
+From a checkout with Node 22+, install the pinned dependencies and start the local service:
+
+```sh
+npm ci --prefix storage --ignore-scripts --no-audit --no-fund
+npm ci --prefix portal-server --ignore-scripts --no-audit --no-fund
+node portal-server/server.mjs
+```
+
+Open http://127.0.0.1:8788. Choose **Inspect a closed round**, then **Check receipt A**. This reads the existing Arc testnet settlement and its Morse file; no wallet or transaction is needed. If your Node host requires an existing HTTPS proxy, current Node releases support starting with `NODE_USE_ENV_PROXY=1`.
+
+The buyer uses **Share a funded round** with the original public terms and the actual funded testnet contract. The generated link keeps the scope in the URL fragment; only the contract address is sent to the API for this check. Anyone you forward it to can read those terms.
+
+A supplier can prepare a bid locally, approve only the encrypted storage payload, then separately register with their own wallet. An opener can independently check the registered encrypted offer and use the timed opening, then explicitly request an Arc transaction. **The local server starts with uploads disabled.** This candidate was rehearsed with simulated wallet messages and mocked new storage writes; it has not run a newly funded end-to-end round. See [portal server setup and limits](portal-server/README.md). The plaintext price and salt never go to the upload API.
+
 ## Try it without a wallet
 
 Open [index.html](index.html) locally for the recorded award and refund. The [practice desk](practice.html) is a simulation and never writes to a chain.
