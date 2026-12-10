@@ -6,7 +6,7 @@ if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--live-record" ]; }; then
     exit 2
 fi
 export PYTHONDONTWRITEBYTECODE=1
-node --test test.cjs tests/share.test.cjs portal-picker.test.cjs
+node --test test.cjs tests/share.test.cjs tests/settlement.test.cjs portal-picker.test.cjs
 npm test --prefix portal-server
 if [ -n "${PLAYWRIGHT_CORE:-}" ]; then
     node --test portal-ui.test.cjs portal-resume.test.cjs tests/outcome-home.test.cjs

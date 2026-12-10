@@ -47,7 +47,7 @@ const manifest = require('../proof/evidence/manifest.json');
       return route.continue();
     });
     await p.goto(origin+'/');
-    await p.getByRole('link',{name:/^Check this round.s supplier files$/}).click();
+    await p.getByRole('link',{name:/^Verify an award$/}).click();
     await p.waitForFunction(()=>document.getElementById('stage').textContent.includes('Finalized'));
     assert.equal(await p.locator('#terms').textContent(),manifest.bidScope);
     assert(!await p.locator('#offer').isVisible());
