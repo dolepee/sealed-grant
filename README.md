@@ -12,11 +12,11 @@ npm ci --prefix portal-server --ignore-scripts --no-audit --no-fund
 node portal-server/server.mjs
 ```
 
-Open http://127.0.0.1:8788. Choose **Inspect a closed round**, then **Check receipt A**. This reads the existing Arc testnet settlement and its Morse file; no wallet or transaction is needed. If your Node host requires an existing HTTPS proxy, current Node releases support starting with `NODE_USE_ENV_PROXY=1`.
+Open http://127.0.0.1:8788. Choose **Check a supplier receipt · no wallet**, then **Check receipt A**. This reads the existing Arc testnet settlement and its Morse file; no wallet or transaction is needed. If your Node host requires an existing HTTPS proxy, current Node releases support starting with `NODE_USE_ENV_PROXY=1`.
 
 The buyer uses **Share a funded round** with the original public terms and the actual funded testnet contract. The generated link keeps the scope in the URL fragment; only the contract address is sent to the API for this check. Anyone you forward it to can read those terms.
 
-A supplier can prepare a bid locally, approve only the encrypted storage payload, then separately register with their own wallet. An opener can independently check the registered encrypted offer and use the timed opening, then explicitly request an Arc transaction. **The local server starts with uploads disabled.** This candidate was rehearsed with simulated wallet messages and mocked new storage writes; it has not run a newly funded end-to-end round. See [portal server setup and limits](portal-server/README.md). The plaintext price and salt never go to the upload API.
+A supplier can prepare a bid locally, approve only the encrypted storage payload, then separately register with their own wallet. An opener can independently check the registered encrypted offer and use the timed opening, then explicitly request an Arc transaction. **The local server starts with uploads disabled.** Automated UI tests simulate wallet prompts. Separate testnet runs exercised real storage and registration; the ordinary MetaMask registration below is not an end-to-end award. See [portal server setup and limits](portal-server/README.md). The plaintext price and salt never go to the upload API.
 
 ## Try it without a wallet
 
@@ -24,14 +24,18 @@ Open [index.html](index.html) locally for the recorded award and refund. The [pr
 
 1. Run `python3 proof/verify_arc.py` for saved receipts and ciphertext checks. This is offline evidence, not a fresh network read.
 2. Run `cd storage && npm ci --ignore-scripts --no-audit --no-fund && node verify.mjs` (Node 22+ and Foundry cast). It starts from the public Arc contract, fetches both ciphertexts through Morse/Walrus testnet, checks their digests and the Quicknet beacon, then reopens both offers without either supplier's key. Allow time for public endpoints. Storage can expire; use the separately labeled saved proof if retrieval fails.
-3. For the contract and tests, see [the proof kit](proof/README.md). Run `./verify-release.sh` to reproduce the desk, sponsor and contract checks. [The partial opening refund](proof/UNOPENED-LOWER.md) is a local rehearsal and is not the live empty-round refund in the table.
+3. For the contract and tests, see [the proof kit](proof/README.md). Run `./verify-release.sh` to reproduce the desk, sponsor and contract checks. [The local partial-opening rehearsal](proof/UNOPENED-LOWER.md) is a separate offline contract test.
 
-| Real testnet result | Receipt |
-| --- | --- |
-| 0.08 test USDC paid to the lower bidder; 0.02 returned | [Arc award](https://explorer.testnet.arc.io/tx/0xf8df18c4accc41396710a4516f8343e47bdc011c3f0d8026541a4c56eb3614f4) |
-| A separate round with no submissions refunded all 0.10 test USDC | [Arc refund](https://explorer.testnet.arc.io/tx/0xdc8d17052f6e1903f1e377506d6b838132d2371bd96fc9f2a9deae46130d6929) |
+## What the testnet runs establish
 
-In the award round, the higher bid was opened first. A read-only call to settle before the lower bid opened was refused. Payment followed only after both opened. The live refund was a separate empty round, not this award round.
+Each row is a different round. All amounts are test USDC and the scopes were synthetic.
+
+| Round | What happened | Independent evidence |
+| --- | --- | --- |
+| Both bids opened | B opened first; a read-only settlement attempt was refused. Once A opened, A received 0.08 and the buyer recovered 0.02. | [Award transaction](https://explorer.testnet.arc.io/tx/0xf8df18c4accc41396710a4516f8343e47bdc011c3f0d8026541a4c56eb3614f4) |
+| Neither supplier registered | The separate empty control returned the full 0.10 to the buyer after expiry. | [Empty-round refund](https://explorer.testnet.arc.io/tx/0xdc8d17052f6e1903f1e377506d6b838132d2371bd96fc9f2a9deae46130d6929) |
+| Both registered, only B opened | Both encrypted offers were stored. With A left unopened on purpose, B could not win by default. The buyer recovered 0.10 after expiry. This tests the rule, not a real file loss. | [One-open-bid refund](https://explorer.testnet.arc.io/tx/0x72142f80da2f97f78b78c0640f6a3ad44208cb5d2f28d98f1a782e6888f60ebf) |
+| Ordinary MetaMask registration | In another funded round a supplier used MetaMask to register. An independent check retrieved the matching 1,064-byte encrypted Morse file. This registration receipt is not proof of an award or refund. | [Wallet registration](https://explorer.testnet.arc.io/tx/0xd0561f2306ce1e767410fbedf6dc7537a8d1333f278478faef54f52a2caa66d9) |
 
 ## What happened before the source was published
 
