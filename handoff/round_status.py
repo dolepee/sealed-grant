@@ -29,9 +29,8 @@ def expected_runtime(p):
     return "0x"+buf.hex()
 def rpc(m,*p):
     need(m in {"eth_getBlockByNumber","eth_chainId","eth_call","eth_getCode"},"non-read method")
-    req=urllib.request.Request(RPC,json.dumps({"jsonrpc":"2.0","id":1,"method":m,"params":p}).encode(),{"Content-Type":"application/json"})
-    with urllib.request.urlopen(req,timeout=15) as r: res=json.load(r)
-    need("result" in res and res["result"] is not None,"Arc RPC did not return requested public state");return res["result"]
+    result=subprocess.check_output(["cast","rpc","--rpc-url",RPC,"--rpc-timeout","15","--raw",m,json.dumps(list(p))],text=True,timeout=20)
+    out=json.loads(result);need(out is not None,"Arc RPC did not return requested public state");return out
 def stage(now,p,f,d,entries):
     if d:return "finalized: inspect settlement receipts for transfer amounts; do not sign again"
     if not f:return "not funded: sponsor independently verifies deployment and funding before cutoff" if now<p["cutoff"] else "not funded and cutoff passed; do not register or fund"
