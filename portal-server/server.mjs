@@ -10,6 +10,7 @@ function code(err){return {INVALID_SIGNATURE:403,UPLOAD_NOT_AVAILABLE:403,CANNOT
 export function server({getRound=roundView,getBlob=makeMorseReader(),gate=null,limit=150,maxActive=12,publicOrigin=null}={}){
  if(publicOrigin)requireOk(new URL(publicOrigin).origin===publicOrigin&&(new URL(publicOrigin).protocol==='https:'||['localhost','127.0.0.1'].includes(new URL(publicOrigin).hostname)),'INVALID_PUBLIC_ORIGIN');
  let count=0,minute=0,active=0;
+ const snapshotCache=new Map(), snapshotTTL=20_000, maxSnapshots=64;
  const s=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
   const host=req.headers.host??'';
@@ -43,7 +44,15 @@ export function server({getRound=roundView,getBlob=makeMorseReader(),gate=null,l
   if((write||challenge)&&contract!==gate.contract)return json(res,403,{ok:false,error:'ROUND_NOT_ENABLED'});
   active++;
   try{
-   const p=await getRound(contract);
+   // Receipt views can reuse the exact pinned block just displayed. Never
+   // reuse state for any approval or upload action; both recheck independently.
+   const cached=snapshotCache.get(contract);
+   const reusable=!write&&!challenge&&(path==='/api/receipt'||path==='/api/envelope')&&cached&&Date.now()-cached.at<snapshotTTL;
+   const p=reusable?cached.state:await getRound(contract);
+   if(!write&&!challenge&&!reusable){
+    if(snapshotCache.size>=maxSnapshots&&!snapshotCache.has(contract))snapshotCache.delete(snapshotCache.keys().next().value);
+    snapshotCache.set(contract,{state:p,at:Date.now()});
+   }
    if(path==='/api/round')return json(res,200,{...p,storageUpload:Boolean(gate?.available(p)),uploadDetails:gate?.info(p)??{enabled:false,mode:'DISABLED',requiresWalletSignature:true}});
    if(challenge)return json(res,200,gate.challenge(p,slot,q.get('sha256')));
    if(write){const chunks=[];let n=0;for await(const b of req){n+=b.length;requireOk(n<=32768,'UPLOAD_SIZE');chunks.push(b);}return json(res,201,await gate.put(p,slot,req.headers['x-upload-nonce'],req.headers['x-upload-signature'],Buffer.concat(chunks)));}
