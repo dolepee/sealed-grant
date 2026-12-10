@@ -1,0 +1,7 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),{sample,model:m,fmt}=require('./policy.js');
+test('supplier vs observer, no replacement',()=>{let s=sample('registration');a.match(m(s,'A').bid,/Can register/);a.match(m(s,'B').bid,/Already/);a.match(m(s,'observer').bid,/Restricted/);a.match(m({...s,now:s.cutoff},'A').bid,/Closed/)});
+test('no disclosure before opening',()=>{let s=sample('sealed');a.deepEqual(s.opened,[null,null]);a.match(m(s,'A').open,/Not yet/);a.throws(()=>m({...s,opened:[1,null]},'A'))});
+test('no auto payment or refund on time',()=>{a.equal(m(sample('ready'),'A').advance,null);a.equal(m(sample('missed'),'A').returned,null);a.equal(m(sample('refunded'),'A').returned,100000000)});
+test('two valid opened required for payment and refund unavailable then',()=>{a.throws(()=>m({...sample('missed'),terminal:'paid'},'A'));a.throws(()=>m({...sample('settled'),terminal:'refunded'},'A'));let z=m(sample('settled'),'A');a.equal(z.win,0);a.equal(z.advance+z.returned,100000000)});
+test('tie rule; lowest B; cap and formatting',()=>{let s=sample('settled');a.equal(m({...s,opened:[1,1]},'B').win,0);a.equal(m({...s,opened:[2,1]},'B').win,1);a.throws(()=>m({...s,opened:[s.cap+1,1]},'B'));a.equal(fmt(1234567),'1.234567 USDC')});
+test('cutoff, open and expiry exact boundary',()=>{let s=sample('sealed');a.match(m({...s,now:s.openAt},'A').open,/Anyone/);a.match(m({...s,now:s.expiry},'A').open,/closed/);a.equal(m({...s,now:s.expiry},'A').refund,true)});

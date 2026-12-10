@@ -1,0 +1,1 @@
+{"private":true,"dependencies":{"@noble/hashes":"1.8.0","tlock-js":"0.9.0"},"scripts":{"test":"node --test tests.cjs"}}

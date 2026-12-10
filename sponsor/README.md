@@ -1,0 +1,16 @@
+# Sponsor round planner: offline, unsigned, two named suppliers
+Plan a fresh Arc testnet round with a public fixed scope and an exact maximum advance. It does not create any live resource, check a nonce, sign, buy anything, or send funds. Python 3.9+ and Foundry cast are required; the provided compiled Round creation bytecode matches the source in the separate receipt kit (solc 0.8.24, optimizer enabled, 200 runs).
+
+    python3 sponsor.py example > round.json
+
+Replace the **placeholder** sponsor and two bidder addresses with real distinct test wallets that each control their own signing key. The two bidders must already be equally qualified for the exact same scope. A tie goes to A as declared. Edit the amount, total spending ceiling, maximum gas price, and three UTC times. Do not place wallet keys in any file. Enter the nonce for the sponsor's **next** contract deployment (not their last transaction). Optional expectedContract, expectedScopeHash, expectedBeaconRound, expectedDrandChain and openerHint add independent checks. The opener is permissionless even if a hint is supplied.
+
+    python3 sponsor.py terms round.json > terms.txt
+    python3 sponsor.py plan round.json --terms-file terms.txt > unsigned-plan.json
+    python3 -m unittest -v
+
+The terms command outputs exactly the UTF-8 bytes of scopeText with no added newline, trimming or normalization. Reuse that same file in the supplier's separate prepare command and with both suppliers. A final newline is significant. To check an existing file, preserve its original bytes in scopeText and give that file to --terms-file. Hash = Ethereum Keccak-256, not SHA3-256. The tool rounds release up (0–2 seconds) to the next drand Quicknet tick. Suppliers must encrypt to the **emitted** round. Registration cutoff is at least 10 minutes from planning time; at least 60 seconds between cutoff and requested release, 3 minutes or more between actual release and refund. Increase the windows for slow approvals. All cost fields are exact decimal strings; the test-only total ceiling is one test USDC. This does not allow a real payment.
+
+Output includes the predicted new contract address, exact terms hash, bid roster, schedule and three unsigned transaction descriptions: deploy, approve only the exact escrow, then fund. The gas budget reserves both bidder registrations, both opens, settlement or refund and optional gas transfer transactions. Those ceilings are safety inputs, not real-time estimates or wallet-level controls. Gas transferred between your own accounts is not counted as a fee: allocate it separately if needed.
+
+Before anything is signed, an operator must verify live Arc testnet chain 5042002, test-USDC address and 6 decimals, the input sponsor's current pending nonce, actual gas, expected code and terms, budget, current clock, and wallet balances. Do not use the plan if anything changed, another transaction has used that nonce, time is short, or the sponsor did not really supply the addresses. Deploying, funding, timely supplier Morse uploads, bidder-signed registrations, and public opening after release are separate steps. This release gives the operator a reviewable plan, not a hosted multisigner deployment or automatic keeper.

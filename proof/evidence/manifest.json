@@ -1,0 +1,49 @@
+{
+  "chainId": 5042002,
+  "token": "0x3600000000000000000000000000000000000000",
+  "positiveContract": "0x28e160b2fba2ea1d5a55ff1ab1c04effea6f02c7",
+  "refundContract": "0x2877f3ff75740c58b6f77fbc15f30e1ef5166c99",
+  "sponsor": "0x78b58f0227e1a14aebfd960eeee608a5df1d3bfd",
+  "opener": "0xfe1f2395330ee8a286173b9330b5f972e765d0bc",
+  "scope": "0xdc9799c03e1f83e739f186d96a28974f5a09300b847d4313ae1235f42e863e65",
+  "cutoff": 1796855580,
+  "opens": 1796855760,
+  "expiry": 1796856180,
+  "beaconRound": 34684132,
+  "bidScope": "Sealed Grant v2: same synthetic accessibility review, fixed scope v1; low eligible price wins, tie chooses roster A; advance only.",
+  "bids": {
+    "A": {
+      "blobId": "R8doTw3BOy_u401nPnFI5UlqemDXkyH2yfeSJ7beOVs",
+      "ciphertextSha256": "0x3c8a2e26a5a962df279934cfa7821aec29c27a9d73c2ca159f8ce4328264abd5",
+      "commitment": "0x3fa24a27ffcbcc5f46101f8863f0435eae6ab5f20d06cbf4c07dbb421f9dc540",
+      "bidder": "0x8f977713D89f209d8Ca07cDf0E512D03D5B39f8B",
+      "releasedPlaintext": {
+        "chainId": 5042002,
+        "contract": "0x28e160b2fBa2eA1d5A55Ff1ab1c04eFfEA6F02C7",
+        "scope": "0xdc9799c03e1f83e739f186d96a28974f5a09300b847d4313ae1235f42e863e65",
+        "round": 34684132,
+        "bidder": "0x8f977713D89f209d8Ca07cDf0E512D03D5B39f8B",
+        "payee": "0x8f977713D89f209d8Ca07cDf0E512D03D5B39f8B",
+        "amount": "80000",
+        "salt": "0x50af34ee115cc3d9291291515746b05bc8a9f42bca7dbebc2dd3c559f732531b"
+      }
+    },
+    "B": {
+      "blobId": "TzhzHZZYjnDVz8cJ51sWNOpiz9BjV6RA2GRNMtHUZLs",
+      "ciphertextSha256": "0x50cb7ed1051dd54d5081e387dcc697789abc3e3b415e10474ce5879d08771d89",
+      "commitment": "0x6461e288a76f532a4a126cfba366795172864d41a824fab033bb87938a5e0f81",
+      "bidder": "0xA75e4A389C260fFE6d51c2832388aB69E1C8c2Ed",
+      "releasedPlaintext": {
+        "chainId": 5042002,
+        "contract": "0x28e160b2fBa2eA1d5A55Ff1ab1c04eFfEA6F02C7",
+        "scope": "0xdc9799c03e1f83e739f186d96a28974f5a09300b847d4313ae1235f42e863e65",
+        "round": 34684132,
+        "bidder": "0xA75e4A389C260fFE6d51c2832388aB69E1C8c2Ed",
+        "payee": "0xA75e4A389C260fFE6d51c2832388aB69E1C8c2Ed",
+        "amount": "100000",
+        "salt": "0x2d463a372220de71ae979bb2d4e55dff5f49b36fb79dee4669a2afd8cd4f0bd0"
+      }
+    }
+  },
+  "control": "Empty frozen roster; nobody registered a bid. Not proof that a corrupt blob was registered in the live negative control."
+}

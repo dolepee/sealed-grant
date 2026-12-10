@@ -1,0 +1,26 @@
+# Sealed Grant
+
+A buyer sets one scope, prequalifies two suppliers, and escrows the maximum advance on Arc testnet. Suppliers submit prices sealed until a public drand round. When both offers open correctly, the lower bid receives the advance and the buyer gets the balance. If a bid is missing or cannot open, the remaining bidder cannot win by default; after expiry the buyer can recover the escrow.
+
+## Try it without a wallet
+
+Open [index.html](index.html) locally for the recorded award and refund. The [practice desk](practice.html) is a simulation and never writes to a chain.
+
+1. Run `python3 proof/verify_arc.py` for saved receipts and ciphertext checks. This is offline evidence, not a fresh network read.
+2. Run `cd storage && npm ci --ignore-scripts --no-audit --no-fund && node verify.mjs` (Node 22+ and Foundry cast). It starts from the public Arc contract, fetches both ciphertexts through Morse/Walrus testnet, checks their digests and the Quicknet beacon, then reopens both offers without either supplier's key. Allow time for public endpoints. Storage can expire; use the separately labeled saved proof if retrieval fails.
+3. For the contract and tests, see [the proof kit](proof/README.md). Desk tests: `node --test test.cjs`.
+
+| Real testnet result | Receipt |
+| --- | --- |
+| 0.08 test USDC paid to the lower bidder; 0.02 returned | [Arc award](https://explorer.testnet.arc.io/tx/0xf8df18c4accc41396710a4516f8343e47bdc011c3f0d8026541a4c56eb3614f4) |
+| A separate round with no submissions refunded all 0.10 test USDC | [Arc refund](https://explorer.testnet.arc.io/tx/0xdc8d17052f6e1903f1e377506d6b838132d2371bd96fc9f2a9deae46130d6929) |
+
+In the award round, the higher bid was opened first. A read-only call to settle before the lower bid opened was refused. Payment followed only after both opened. The live refund was a separate empty round, not this award round.
+
+## Operate a new testnet round
+
+1. **Buyer:** Use the [unsigned sponsor planner](sponsor/README.md) to set the exact scope, two bidders, cap, cutoff, Quicknet round and refund time. Review the plan before separately deploying, approving and funding.
+2. **Each supplier:** Use the [supplier intake CLI](supplier/README.md) with the verified contract, your listed bidder address and the exact scope file. It creates the sealed offer and registration metadata. Separately upload the ciphertext with Morse, cold-read it to verify the checksum, and register its public blob ID and commitment on Arc before cutoff.
+3. **Opener:** After the beacon, retrieve and open both bids against their commitments. An operator sends the acceptance and settlement transactions. If a valid bid cannot be opened before expiry, use the refund path rather than paying the other bidder. See [contract and evidence details](proof/README.md).
+
+This is a fixed-scope advance, not evidence that work was delivered. Arc verifies the revealed commitment and settles funds; a separate verifier checks Morse/Walrus retrieval and the beacon. New rounds require explicit operator steps. No automatic keeper, issuer mainnet funds or wallet secrets are included.
