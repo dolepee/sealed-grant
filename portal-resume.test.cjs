@@ -22,7 +22,7 @@ await p.addInitScript(({A,scope,terms,h,digest})=>{
 },{A,scope,terms,h,digest});
 await p.route('**/*',async r=>{
  const u=new URL(r.request().url());assert.equal(u.origin,origin);const f=u.pathname.slice(1),j=o=>r.fulfill({json:o});
- if(['portal.html','portal.js','portal.css'].includes(f))return r.fulfill({path:path.join(__dirname,f)});
+ if(['portal.html','portal.js','portal.css','settlement.js'].includes(f))return r.fulfill({path:path.join(__dirname,f)});
  if(f==='portal-core.js')return r.fulfill({contentType:'application/javascript',body:'/* mock */'});
  if(f==='api/round')return j(data);
  if(f==='api/upload-challenge'){const nonce='a'.repeat(48),expires=clock+100;return j({ok:true,nonce,expires,message:['Sealed Grant: upload one sealed quote (no transfer or contract signature).','Origin: '+origin,'Arc testnet: 5042002','Round contract: '+ct,'Roster: A','Bidder: '+A,'Ciphertext SHA-256: '+h,'Nonce: '+nonce,'Expires (Unix seconds): '+expires].join('\n')});}

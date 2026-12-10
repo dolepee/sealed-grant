@@ -16,7 +16,7 @@ test('same-tab invitations change automatically without stale renders, signature
   let heldRound=false,heldReceipt=false,opened=true;const slow=deferred(),slowReceipt=deferred(),waiting=deferred(),waitingReceipt=deferred();
   await p.route('**/*',async r=>{
    const u=new URL(r.request().url());assert.equal(u.origin,origin);
-   const f=u.pathname.slice(1);if(['portal.html','portal.js','portal.css'].includes(f))return r.fulfill({path:path.join(root,f)});if(f==='portal-core.js')return r.fulfill({contentType:'application/javascript',body:'/* fixture */'});
+   const f=u.pathname.slice(1);if(['portal.html','portal.js','portal.css','settlement.js'].includes(f))return r.fulfill({path:path.join(root,f)});if(f==='portal-core.js')return r.fulfill({contentType:'application/javascript',body:'/* fixture */'});
    const i=invites.indexOf(u.searchParams.get('contract'));assert.notEqual(i,-1);
    if(f==='api/round'){h.push(i);if(i===1&&heldRound){waiting.resolve();await slow.promise;}return r.fulfill({json:state(i)}).catch(()=>{});}
    if(f==='api/receipt'){const result={contract:invites[i],slot:'A',block:501,chainId:5042002,decryptionAttempted:false,openedAtBlock:opened,status:'CIPHERTEXT_AND_HEADER_MATCH'};if(heldReceipt){waitingReceipt.resolve();await slowReceipt.promise;}return r.fulfill({json:result}).catch(()=>{});}
