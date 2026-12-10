@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+*.pyc
+proof/cache/
+proof/out/
+revision-study/cache/
+revision-study/out/
+.env
+.env.*
+!.env.example
