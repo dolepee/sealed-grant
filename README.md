@@ -8,7 +8,7 @@ Open [index.html](index.html) locally for the recorded award and refund. The [pr
 
 1. Run `python3 proof/verify_arc.py` for saved receipts and ciphertext checks. This is offline evidence, not a fresh network read.
 2. Run `cd storage && npm ci --ignore-scripts --no-audit --no-fund && node verify.mjs` (Node 22+ and Foundry cast). It starts from the public Arc contract, fetches both ciphertexts through Morse/Walrus testnet, checks their digests and the Quicknet beacon, then reopens both offers without either supplier's key. Allow time for public endpoints. Storage can expire; use the separately labeled saved proof if retrieval fails.
-3. For the contract and tests, see [the proof kit](proof/README.md). Desk tests: `node --test test.cjs`.
+3. For the contract and tests, see [the proof kit](proof/README.md). Run `./verify-release.sh` to reproduce the desk, sponsor and contract checks. [The partial opening refund](proof/UNOPENED-LOWER.md) is a local rehearsal and is not the live empty-round refund in the table.
 
 | Real testnet result | Receipt |
 | --- | --- |
@@ -28,8 +28,9 @@ These are dated product milestones, not backdated Git history. [Reproduce the sa
 
 ## Operate a new testnet round
 
-1. **Buyer:** Use the [unsigned sponsor planner](sponsor/README.md) to set the exact scope, two bidders, cap, cutoff, Quicknet round and refund time. Review the plan before separately deploying, approving and funding.
+1. **Buyer:** Open [Start a round](round.html) locally to build a portable round file and exact terms. Share the round fingerprint separately over a channel the recipient trusts. Use the [unsigned sponsor planner](sponsor/README.md) to set the exact scope, two bidders, cap, cutoff, Quicknet round and refund time. Review the plan before separately deploying, approving and funding.
 2. **Each supplier:** Use the [supplier intake CLI](supplier/README.md) with the verified contract, your listed bidder address and the exact scope file. It creates the sealed offer and registration metadata. Separately upload the ciphertext with Morse, cold-read it to verify the checksum, and register its public blob ID and commitment on Arc before cutoff.
-3. **Opener:** After the beacon, retrieve and open both bids against their commitments. An operator sends the acceptance and settlement transactions. If a valid bid cannot be opened before expiry, use the refund path rather than paying the other bidder. See [contract and evidence details](proof/README.md).
+3. **After registering:** A supplier can use the [independent bid receipt](storage/BID-RECEIPT.md) without a wallet. It checks what was registered and whether the encrypted bytes still match and target the correct release. A storage outage is not proof that a bid was invalid.
+4. **Opener:** After the beacon, retrieve and open both bids against their commitments. An operator sends the acceptance and settlement transactions. If a valid bid cannot be opened before expiry, use the refund path rather than paying the other bidder. See [contract and evidence details](proof/README.md).
 
 This is a fixed-scope advance, not evidence that work was delivered. Arc verifies the revealed commitment and settles funds; a separate verifier checks Morse/Walrus retrieval and the beacon. New rounds require explicit operator steps. No automatic keeper, issuer mainnet funds or wallet secrets are included.
