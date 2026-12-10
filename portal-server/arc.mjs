@@ -1,5 +1,5 @@
 import {keccak_256} from '@noble/hashes/sha3.js';
-import {supportedRuntime,inspectEntry} from '../storage/bid-receipt.mjs';
+import {supportedRuntime,inspectEntry} from '../storage/receipt-core.mjs';
 import {morseConfig,HttpAggregatorReadAdapter} from '@arcadiasystems/morse-sdk';
 import {SuiGrpcClient} from '@mysten/sui/grpc';
 export const TOKEN='0x3600000000000000000000000000000000000000', ZERO='0x'+'0'.repeat(64);
@@ -17,7 +17,7 @@ const ARC=['https://rpc.testnet.arc.io','https://rpc.blockdaemon.testnet.arc.io'
 export async function rpc(method,params,url=ARC[0]){
  requireOk(ARC.includes(url),'UNEXPECTED_RPC');
  requireOk(['eth_chainId','eth_getBlockByNumber','eth_getCode','eth_call'].includes(method),'NOT_READ_ONLY');
- const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(16000),redirect:'error'});
+ const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(16000),redirect:'manual'});
  requireOk(res.ok,'ARC_UNAVAILABLE');const val=JSON.parse((await boundedResponse(res,1e6)).toString());
  requireOk(val.result!==undefined&&val.result!==null,'ARC_UNAVAILABLE');return val.result;
 }
@@ -58,7 +58,7 @@ async function snapshot(contract,read){
 export function makeMorseReader(){
  const cfg=morseConfig({network:'testnet'}),sui=new SuiGrpcClient({network:'testnet',baseUrl:cfg.rpcUrl});
  const adapter=HttpAggregatorReadAdapter.fromMorseConfig(cfg,sui,{fetch:async(url,opts)=>{
-   const res=await fetch(url,{...opts,redirect:'error'});if(!res.ok){await res.body?.cancel();return new Response(null,{status:res.status});}
+   const res=await fetch(url,{...opts,redirect:'manual'});if(!res.ok){await res.body?.cancel();return new Response(null,{status:res.status});}
    return new Response(await boundedResponse(res,65536),{status:200});
  }});
  return id=>adapter.readBlob(id,{signal:AbortSignal.timeout(25000)});

@@ -1,0 +1,1 @@
+{"name": "sealed-grant-portal", "main": "worker.mjs", "compatibility_date": "2026-11-26", "compatibility_flags": ["nodejs_compat"], "assets": {"directory": "./assets", "binding": "ASSETS", "run_worker_first": ["/", "/api/*"], "html_handling": "none"}, "workers_dev": true}

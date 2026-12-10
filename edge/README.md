@@ -1,0 +1,20 @@
+# One origin, no operator keys
+This private Workers + static assets release serves the actual buyer page, portal scripts and live read-only Arc/Morse API without the Mac. Use the stable workers.dev address; no DNS or separate proxy is required. Only use an account already on Workers Free. No secret bindings, durable state, paid features or scheduled jobs. A workers.dev release is public; inspect the proposed host and obtain approval before deploying.
+
+From repo root, install the locked dependencies and prepare the exact site assets:
+
+    npm ci --prefix portal-server
+    npm ci --prefix storage
+    node edge/prepare.mjs
+    wrangler deploy --config edge/wrangler.jsonc --dry-run
+    wrangler dev --local --config edge/wrangler.jsonc --port 8857
+
+With Playwright Core and Chromium available, open the two user-visible homepage links and verify four live receipts:
+
+    PLAYWRIGHT_CORE=/path/to/playwright-core CHROMIUM=/path/to/chrome node edge/check-browser.cjs
+
+Optional SG_ORIGIN selects the eventual actual host for the same read-only check. No wallet, upload, decryption or transaction. Wallet-backed supplier uploads remain disabled, not simulated. Buyer offline planning remains available. This is not a hosted write-enabled supplier onboarding service.
+
+Uses common contract bytecode, same block hash readback, AGE header and ciphertext digest verification logic from the Node CLI/server. Only successful independently retrieved registered bytes can yield a positive result. Snapshots used by receipts last at most 20 seconds per isolate. The active/read limiter is per isolate, not a global spending limit. Upstream HTTP redirects are refused by rejecting non-OK manual responses without following. Live dependency outages are inconclusive, never successful matches.
+
+Limits: https://developers.cloudflare.com/workers/platform/limits/ . Local workerd does not certify edge CPU allowance or sustained public load. Final release gate: verify actual Free account, then two anonymous real-host rounds and four reads; watch quota/CPU errors. Do not enable metered services on error. Same-document invitation changes deliberately require Refresh; the clean-session check navigates anew to each invitation.
