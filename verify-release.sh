@@ -6,7 +6,15 @@ if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--live-record" ]; }; then
     exit 2
 fi
 export PYTHONDONTWRITEBYTECODE=1
-node --test test.cjs
+node --test test.cjs tests/share.test.cjs portal-picker.test.cjs
+npm test --prefix portal-server
+if [ -n "${PLAYWRIGHT_CORE:-}" ]; then
+    node --test portal-ui.test.cjs tests/outcome-home.test.cjs
+    PLAYWRIGHT_PATH="$PLAYWRIGHT_CORE" CHROME_PATH="${CHROMIUM:-}" npm test --prefix portal-core
+    node tests/portal-server-browser.cjs
+else
+    echo "Browser checks skipped: set PLAYWRIGHT_CORE to the installed playwright-core module path and optionally CHROMIUM to your browser executable."
+fi
 python3 proof/verify_arc.py
 (cd sponsor && python3 -m unittest -q)
 (cd proof && forge test --offline --fuzz-seed 0x01)

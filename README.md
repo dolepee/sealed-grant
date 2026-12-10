@@ -4,11 +4,12 @@ A buyer sets one scope, prequalifies two suppliers, and escrows the maximum adva
 
 ## Run the linked supplier desk
 
-From a checkout with Node 22+, install the pinned dependencies and start the local service:
+From a checkout with Node 24.5+ or 26, install the pinned dependencies and start the local service:
 
 ```sh
 npm ci --prefix storage --ignore-scripts --no-audit --no-fund
 npm ci --prefix portal-server --ignore-scripts --no-audit --no-fund
+npm ci --prefix portal-core --ignore-scripts --no-audit --no-fund
 node portal-server/server.mjs
 ```
 
@@ -24,7 +25,7 @@ Open [index.html](index.html) locally for the recorded award and refund. The [pr
 
 1. Run `python3 proof/verify_arc.py` for saved receipts and ciphertext checks. This is offline evidence, not a fresh network read.
 2. Run `cd storage && npm ci --ignore-scripts --no-audit --no-fund && node verify.mjs` (Node 22+ and Foundry cast). It starts from the public Arc contract, fetches both ciphertexts through Morse/Walrus testnet, checks their digests and the Quicknet beacon, then reopens both offers without either supplier's key. Allow time for public endpoints. Storage can expire; use the separately labeled saved proof if retrieval fails.
-3. For the contract and tests, see [the proof kit](proof/README.md). Run `./verify-release.sh` to reproduce the desk, sponsor and contract checks. [The local partial-opening rehearsal](proof/UNOPENED-LOWER.md) is a separate offline contract test.
+3. For the contract and tests, see [the proof kit](proof/README.md). Run `./verify-release.sh` to reproduce the offline desk, API, sponsor and contract checks. For browser checks, set `PLAYWRIGHT_CORE` to your installed playwright-core module path and `CHROMIUM` to a local Chromium or Chrome executable if needed. Browser checks use captured public fixtures and simulated wallet writes. [The local partial-opening rehearsal](proof/UNOPENED-LOWER.md) is a separate offline contract test.
 
 ## What the testnet runs establish
 
