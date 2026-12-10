@@ -1,0 +1,11 @@
+'use strict';
+// Recorded transfers: proof/evidence/public-receipts.json and proof/BROWSER-PARTIAL-REFUND.md.
+// A current finalized flag alone never proves a transfer or beneficiary.
+(()=>{const data={
+'0x28e160b2fba2ea1d5a55ff1ab1c04effea6f02c7':['0xdc9799c03e1f83e739f186d96a28974f5a09300b847d4313ae1235f42e863e65',76496582,'0xf8df18c4accc41396710a4516f8343e47bdc011c3f0d8026541a4c56eb3614f4','80000','100000','Supplier A received 0.08 test USDC. The buyer received the remaining 0.02. Supplier B received nothing. This advance is not evidence that the work was delivered.'],
+'0xad9969a2ba75ddccfdd122f1f0d3136161e79c61':['0x7b77555e3175ea7676828b0f687872af86bf81e67616c5146f0515afa0205599',76583657,'0x72142f80da2f97f78b78c0640f6a3ad44208cb5d2f28d98f1a782e6888f60ebf','0','100000','Neither supplier was paid. Only B’s price was opened. After expiry the buyer received the full 0.10 test USDC.']
+};
+function find(s){const d=data[s?.contract?.toLowerCase()];return d&&s.chainId===5042002&&s.scope?.toLowerCase()===d[0]&&s.done===true&&s.funded===true&&s.phase==='FINALIZED'&&s.token?.toLowerCase()==='0x3600000000000000000000000000000000000000'&&s.budget==='100000'&&s.escrowBalance==='0'&&s.sponsor?.toLowerCase()==='0x78b58f0227e1a14aebfd960eeee608a5df1d3bfd'&&Number.isSafeInteger(s.block)&&s.block>=d[1]&&s.entries?.A?.opened===d[3]&&s.entries?.B?.opened===d[4]?{block:d[1],hash:d[2],summary:d[5]}:null}
+function render(el,s){const d=find(s);el.replaceChildren();const p=document.createElement('p');p.textContent=d?d.summary:'No checked settlement receipt is available here for this round. The current contract state alone does not show who received a transfer.';el.append(p);if(d){const a=document.createElement('a');a.href='https://explorer.testnet.arc.io/tx/'+d.hash;a.textContent='Recorded settlement transaction · Arc block '+d.block;el.append(a);}const note=document.createElement('p');note.textContent='Current contract read: Arc block '+s.block+'.'+(d?' The transfer amounts above come from the recorded transaction, not a new payment or a fresh transaction lookup.':'');el.append(note)}
+if(typeof module!=='undefined'&&module.exports)module.exports={find};else window.SettlementRecord={render};
+})();

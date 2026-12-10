@@ -1,6 +1,6 @@
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
-const STATIC = new Set(('index.html share.html round.html portal.html practice.html style.css round.css portal.css portal.js portal-core.js share.js release-data.js desk.js round.js ui.js policy.js THIRD-PARTY-NOTICES.txt public-proof.zip sponsor-kit.zip supplier-kit.zip storage-verifier.zip storage/BID-RECEIPT.md').split(' '));
+const STATIC = new Set(('index.html share.html round.html portal.html practice.html style.css round.css portal.css settlement.js portal.js portal-core.js share.js release-data.js desk.js round.js ui.js policy.js THIRD-PARTY-NOTICES.txt public-proof.zip sponsor-kit.zip supplier-kit.zip storage-verifier.zip storage/BID-RECEIPT.md').split(' '));
 const MIME={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',zip:'application/zip',md:'text/plain; charset=utf-8',txt:'text/plain; charset=utf-8'};
 import {pathToFileURL} from 'node:url';
 import {address,makeMorseReader,roundView,receipt,requireOk} from './arc.mjs';
