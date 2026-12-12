@@ -36,12 +36,12 @@ function slot(card,k,r){
  }
  add('p',state[f.state],card)
 }
-function showRescue({s,outcome,expired,receipt,files}){
+function showRescue({s,outcome,early,expired,receipt,files}){
  out.className='';out.replaceChildren()
  const panel=add('div','',out,'verdict')
  add('p','REFUNDED ROUND · DEC 10 · ARC TESTNET',panel,'tag')
- add('h2','A rescue was possible.',panel)
- add('p','With 4m 24s left, anyone could have opened A’s quote and settled in one call. No rescue was recorded. This replay moves no funds.',panel)
+ add('h2','One caller could open both quotes.',panel)
+ add('p','Neither price was open. One simulated call opened both and paid the lower bidder without the buyer or suppliers signing again. The real refund stands.',panel)
  const flows=add('div','',panel,'flows')
  for(const [label,paid,returned] of [['Actual refund',receipt.paidMicroUSDC,receipt.returnedMicroUSDC],['Simulated rescue',outcome.paid,outcome.returned]]){
   const col=add('div','',flows)
@@ -51,7 +51,11 @@ function showRescue({s,outcome,expired,receipt,files}){
  }
  add('p','Test USDC · B received nothing in either case.',panel)
  const list=add('ol','',out,'steps')
- for(const [time,title,body] of [['4m 24s left','Settle alone: refused','Only B’s 0.10 was open. A’s registered offer was still sealed on Arc.'],['Same block','Open and settle: accepted in simulation','The public beacon unlocked A’s '+money(files.A.bid.amount)+' quote. One simulated call recorded it and paid the lower bidder.'],['After expiry','Same rescue: refused','Even a valid quote could no longer count. The buyer got the full advance back.']]){
+ for(const [time,title,body] of [
+  ['4m 25s left','Either quote alone: refused','Arc had no recorded price. Settlement failed with neither quote, with only A, and with only B.'],
+  ['Same block','Open both and settle: accepted in simulation','This browser retrieved both Morse files from Walrus. The drand beacon unlocked A’s '+money(files.A.bid.amount)+' and B’s '+money(files.B.bid.amount)+'. Arc accepted all three steps together.'],
+  ['After expiry','Too late for A: refused','In the actual round only B’s price was opened in time. A simulated attempt to add A after expiry failed. The buyer got the full refund.']
+ ]){
   const item=add('li','',list)
   add('small',time,item);const content=add('div','',item)
   add('b',title,content);add('p',body,content)
@@ -61,10 +65,10 @@ function showRescue({s,outcome,expired,receipt,files}){
  link(actions,'View the real refund ↗',receipt.explorer)
  const d=add('details','')
  add('summary','Inspect the simulation and payment',d)
- add('p','This is a synthetic control. We opened its historical file in this replay, not in the real settlement. The evidence does not establish intent.',d)
- add('p','Arc block '+s.block.toLocaleString('en-US')+' · '+stamp(s.now)+' · Expiry '+stamp(s.expiry)+'. Multicall3 executed open and finish together via eth_call. Both were required. An instrumented replay measured changes in the token balances, excluding gas.',d)
+ add('p','This is a synthetic control. Both prices were still sealed at the starting block. The later real opening of B was not part of this simulation. The evidence does not establish intent.',d)
+ add('p','Arc block '+s.block.toLocaleString('en-US')+' · '+stamp(s.now)+' · Expiry '+stamp(s.expiry)+'. A neutral address simulated open A, open B and finish together via Multicall3 eth_call. All three steps were required. An instrumented replay measured changes in the token balances, excluding gas.',d)
  add('code','Changes in micro USDC (escrow, A, B, buyer): '+outcome.changes.join(', '),d)
- add('p','The same call reverted at '+expired.toLocaleString('en-US')+', before the verified refund at '+receipt.block.toLocaleString('en-US')+'.',d)
+ add('p','At '+early.toLocaleString('en-US')+', 15 seconds before release, the same request reverted. At '+expired.toLocaleString('en-US')+', 19 seconds past expiry, B was already open. Both the original request and A plus settlement reverted. Settlement alone returned the entire budget in simulation, matching the actual refund at '+receipt.block.toLocaleString('en-US')+'.',d)
  link(d,'Round contract ↗',explorer+'address/'+s.contract)
  link(add('p','',d),'Supplier A · Morse file record ↗','https://suiscan.xyz/testnet/object/0x02dd2b483141defa25e758de414ae494c4a8a91dd403d74a9a74c8715063bc2d')
  add('code',s.contract,add('p','',d))
@@ -82,10 +86,10 @@ function planAction(actions,s){
   const trigger=e.currentTarget
   trigger.disabled=true
   try{
-   const request=await prepare(s.contract,msg=>{note.textContent=msg})
+   const request=await prepare(s.contract,msg=>{note.textContent=msg},undefined,s)
    if(!trigger.isConnected)return
    const json=JSON.stringify(request,null,2)
-   note.textContent='Simulation only. '+money(request.paidMicroUSDC)+' to '+request.winner+', '+money(request.returnedMicroUSDC)+' back to the buyer. '+request.warning
+   note.textContent='Simulation only. Open '+request.openings.join(' and ')+', then settle. '+money(request.paidMicroUSDC)+' to '+request.winner+', '+money(request.returnedMicroUSDC)+' back to the buyer. '+request.warning
    const d=add('details','',out);d.open=true
    add('summary','Inspect the unsigned request',d)
    add('code',json,d)
@@ -95,7 +99,7 @@ function planAction(actions,s){
    const clear=()=>{if(d.isConnected){d.remove();note.textContent='Preview expired. Check the round again.';trigger.disabled=false}}
    setTimeout(clear,Math.max(0,discardAt-Date.now()))
    a.onclick=ev=>{if(Date.now()>=discardAt){ev.preventDefault();clear()}}
-  }catch{note.textContent='No request prepared. Recheck the public record and time remaining. At least 90 seconds and one missing opening are required.';trigger.disabled=false}
+  }catch{note.textContent='No request prepared. Recheck the public record and time remaining. Discard any old request. At least 90 seconds and one or two missing openings are required.';trigger.disabled=false}
  },'primary')
 }
 
@@ -110,7 +114,7 @@ function render(r,input,block){
  const kind=plan.kind
  const title= !complete&&kind!=='WAIT_BEACON'?'Quote evidence incomplete.':
  s.done&&!payout?'Payment not verified':
- kind==='RECOVER'?'The missing quote can be recovered.':
+ kind==='RECOVER'?(plan.missing.length===2?'Both quotes can be recovered.':'The missing quote can be recovered.'):
  kind==='WAIT_BEACON'?'Wait for the scheduled opening.':
  kind==='REFUND'?(payout?'The buyer got the full advance back.':'A refund is eligible.') :
  kind==='AWARD'?('Supplier '+plan.winner+(payout?' received the advance.':' qualifies for the advance.')):'No decision yet.'
@@ -143,6 +147,7 @@ function render(r,input,block){
  if(!s.done){
   const when=historical?'At this block':'As of this block'
   if(kind==='RECOVER'&&historical&&complete)add('p','Arc refused to pay B alone but accepted a simulated opening of A’s quote without the buyer’s key.',out,'witness')
+  else if(kind==='RECOVER'&&r.recovery.length===2)add('p','Both files verified. Arc accepted each opening separately in simulation. Settlement without the openings was refused.')
   else if(kind==='RECOVER')add('p',when+', the public beacon unlocked the registered offer for '+plan.missing.join(' and ')+'. Arc accepted a simulated opening without the buyer’s key. Settlement alone was refused.')
   else if(kind==='WAIT_BEACON')add('p','The opening window had not started at this block. Do not request a payment.')
   else if(kind==='AWARD'||kind==='REFUND')add('p',when+', the contract allowed settlement in simulation. '+money(plan.paid)+' to suppliers, '+money(plan.returned)+' back to the buyer in test USDC. No money moved in this check.')
@@ -153,8 +158,8 @@ function render(r,input,block){
  const actions=add('div','',out,'next')
  if(historical)button(actions,'Check what actually happened',()=>run(s.contract===cases.award.contract?'award':'refund'),'primary')
  else if(s.contract===cases.award.contract)button(actions,'Compare the refund',()=>run('refund'),'primary')
- else if(s.contract===cases.refund.contract&&payout)button(actions,'Could this refund have been avoided?',()=>run('rescue'),'primary')
- else if(kind==='RECOVER'&&complete&&r.recovery.length===1&&s.expiry-s.now>=90)planAction(actions,s)
+ else if(s.contract===cases.refund.contract&&payout)button(actions,'Can one caller open both quotes?',()=>run('rescue'),'primary')
+ else if(kind==='RECOVER'&&complete&&[1,2].includes(r.recovery.length)&&s.expiry-s.now>=90)planAction(actions,s)
  else button(actions,'Compare the award',()=>run('award'),'primary')
  if(complete&&files.A.packet&&files.B.packet){
   const feedback=add('p','',out,'feedback');feedback.setAttribute('role','status')
@@ -210,7 +215,7 @@ async function run(id){
  out.hidden=false;out.className='pending';out.replaceChildren();out.focus({preventScroll:true})
  const status=add('div','',out,'verdict')
  add('div',id==='rescue'?'REFUND REPLAY · SIMULATION':block?'HISTORICAL SIMULATION · DEC 10':id==='refund'?'SEPARATE REFUND ROUND · DEC 10':id==='award'?'RECORDED AWARD · DEC 10':'PUBLIC RECORD',status,'tag')
- add('h2',id==='rescue'?'Could this refund have been avoided?':block?'Can A’s quote still count?':id==='award'?'Who got the advance?':id==='refund'?'Was the advance returned?':'Checking the record',status)
+ add('h2',id==='rescue'?'Can one caller open both quotes?':block?'Can A’s quote still count?':id==='award'?'Who got the advance?':id==='refund'?'Was the advance returned?':'Checking the record',status)
  const loading=add('p','Connecting to public sources…',status)
  add('progress','',out).setAttribute('aria-label','Reading public evidence')
  add('p','Your browser checks Arc, Walrus and drand directly. Public networks may take a moment to respond. Nothing is signed or sent.',out,'hint')

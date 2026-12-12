@@ -50,3 +50,21 @@ test('historical fixtures, invalid inputs and unsupported chain cannot receive a
  for(const value of [cases.award.contract,cases.refund.contract,cases.refund.hash,'','0x01'])await assert.rejects(prepare(value),/NOT_LIVE/)
  await assert.rejects(prepare(s.contract,()=>{},async()=> '0x1'),/WRONG_CHAIN/)
 })
+test('derive both offers from Arc state; no duplicate, partial or stale plan',()=>{
+ const both=structuredClone(r)
+ both.s.entries.B.opened='0'
+ both.plan.missing=['A','B'];both.recovery=['A','B']
+ const calls=opening(both)
+ assert.equal(calls.length,3)
+ assert.deepEqual(calls.map(([to,data])=>[to,one.parseTransaction({data}).name]),[[s.contract,'open'],[s.contract,'open'],[s.contract,'finish']])
+ assert.equal(aggregate(calls),many.encodeFunctionData('aggregate3',[calls.map(([to,data])=>[to,false,data])]))
+ const values=[...change.slice(0,4),null,...change.slice(4)]
+ assert.equal(deltas(values,both).paid,'80000')
+ assert.throws(()=>deltas(change,both))
+ for(const update of [q=>q.plan.missing.reverse(),q=>q.recovery.pop(),q=>q.recovery[1]='A',q=>q.files.B.state='unavailable',q=>q.s.entries.B.opened='100000',q=>q.s.entries.A.opened='80000']){
+  const copy=structuredClone(both);update(copy);assert.throws(()=>opening(copy))
+ }
+ // B opens in transit: discard the prior state and re-derive only A.
+ assert.throws(()=>same(both.s,s))
+ assert.deepEqual(opening(r),[calls[0],calls[2]])
+})
