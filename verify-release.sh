@@ -6,10 +6,10 @@ if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--live-record" ]; }; then
     exit 2
 fi
 export PYTHONDONTWRITEBYTECODE=1
-node --test test.cjs tests/share.test.cjs tests/settlement.test.cjs portal-picker.test.cjs
+node --test tests/independent.test.mjs tests/rescue.test.mjs test.cjs tests/share.test.cjs tests/settlement.test.cjs portal-picker.test.cjs
 npm test --prefix portal-server
 if [ -n "${PLAYWRIGHT_CORE:-}" ]; then
-    node --test portal-ui.test.cjs portal-resume.test.cjs tests/outcome-home.test.cjs tests/invitation-navigation.test.cjs
+    node --test tests/first-screen.test.cjs portal-ui.test.cjs portal-resume.test.cjs tests/outcome-home.test.cjs tests/invitation-navigation.test.cjs
     PLAYWRIGHT_PATH="$PLAYWRIGHT_CORE" CHROME_PATH="${CHROMIUM:-}" npm test --prefix portal-core
     node tests/portal-server-browser.cjs
 else

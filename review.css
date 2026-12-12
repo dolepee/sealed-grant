@@ -108,3 +108,8 @@ code{word-break:break-word}
  #result details{margin-top:6px}
 }
 @media(max-width:365px){.flows span,.grid h3 span{display:block;margin-top:2px}}
+.steps{list-style:none;padding:0;margin:12px 0}
+.steps li{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:15px 0;border-bottom:1px solid #d3ded1}
+.steps small{color:#17604c;padding-top:3px;font:600 14px/1.4 system-ui}
+.steps p{margin:4px 0 0;font-size:15px;color:#304b43}
+@media(max-width:550px){.steps li{grid-template-columns:1fr;gap:3px;padding:11px 0}.steps p{font-size:14px}.steps small{padding-top:0}}

@@ -1,3 +1,4 @@
+import {replay,prepare} from './rescue.js'
 import {review,swapped,cases} from './independent.js'
 const $=id=>document.getElementById(id), out=$('result')
 const money=n=>String(BigInt(n)/1000000n)+'.'+String(BigInt(n)%1000000n).padStart(6,'0').replace(/0{1,4}$/,'')
@@ -35,6 +36,70 @@ function slot(card,k,r){
  }
  add('p',state[f.state],card)
 }
+function showRescue({s,outcome,expired,receipt,files}){
+ out.className='';out.replaceChildren()
+ const panel=add('div','',out,'verdict')
+ add('p','REFUNDED ROUND · DEC 10 · ARC TESTNET',panel,'tag')
+ add('h2','A rescue was possible.',panel)
+ add('p','With 4m 24s left, anyone could have opened A’s quote and settled in one call. No rescue was recorded. This replay moves no funds.',panel)
+ const flows=add('div','',panel,'flows')
+ for(const [label,paid,returned] of [['Actual refund',receipt.paidMicroUSDC,receipt.returnedMicroUSDC],['Simulated rescue',outcome.paid,outcome.returned]]){
+  const col=add('div','',flows)
+  add('small',label,col)
+  add('span',' to A',add('strong',money(paid),col))
+  add('small',money(returned)+' to buyer',col)
+ }
+ add('p','Test USDC · B received nothing in either case.',panel)
+ const list=add('ol','',out,'steps')
+ for(const [time,title,body] of [['4m 24s left','Settle alone: refused','Only B’s 0.10 was open. A’s registered offer was still sealed on Arc.'],['Same block','Open and settle: accepted in simulation','The public beacon unlocked A’s '+money(files.A.bid.amount)+' quote. One simulated call recorded it and paid the lower bidder.'],['After expiry','Same rescue: refused','Even a valid quote could no longer count. The buyer got the full advance back.']]){
+  const item=add('li','',list)
+  add('small',time,item);const content=add('div','',item)
+  add('b',title,content);add('p',body,content)
+ }
+ const actions=add('div','',out,'next')
+ button(actions,'See an actual award in another round',()=>run('award'),'primary')
+ link(actions,'View the real refund ↗',receipt.explorer)
+ const d=add('details','')
+ add('summary','Inspect the simulation and payment',d)
+ add('p','This is a synthetic control. We opened its historical file in this replay, not in the real settlement. The evidence does not establish intent.',d)
+ add('p','Arc block '+s.block.toLocaleString('en-US')+' · '+stamp(s.now)+' · Expiry '+stamp(s.expiry)+'. Multicall3 executed open and finish together via eth_call. Both were required. An instrumented replay measured changes in the token balances, excluding gas.',d)
+ add('code','Changes in micro USDC (escrow, A, B, buyer): '+outcome.changes.join(', '),d)
+ add('p','The same call reverted at '+expired.toLocaleString('en-US')+', before the verified refund at '+receipt.block.toLocaleString('en-US')+'.',d)
+ link(d,'Round contract ↗',explorer+'address/'+s.contract)
+ link(add('p','',d),'Supplier A · Morse file record ↗','https://suiscan.xyz/testnet/object/0x02dd2b483141defa25e758de414ae494c4a8a91dd403d74a9a74c8715063bc2d')
+ add('code',s.contract,add('p','',d))
+ for(const slot of ['A','B']){
+  const row=add('p','Supplier '+slot+' · ',d)
+  link(row,'Walrus ciphertext ↗','https://aggregator.walrus-testnet.walrus.space/v1/blobs/'+files[slot].id)
+  add('code',' SHA256 '+s.entries[slot].ciphertextSha256,row)
+ }
+ add('p','Reproduce from the source: node check-rescue.mjs',d)
+}
+function planAction(actions,s){
+ const note=add('p','Requires a separate testnet signer and gas. Changes before inclusion can invalidate the request. We do not sign or send.',out,'caution')
+ button(actions,'Check and prepare an unsigned rescue',async e=>{
+  if(busy)return
+  const trigger=e.currentTarget
+  trigger.disabled=true
+  try{
+   const request=await prepare(s.contract,msg=>{note.textContent=msg})
+   if(!trigger.isConnected)return
+   const json=JSON.stringify(request,null,2)
+   note.textContent='Simulation only. '+money(request.paidMicroUSDC)+' to '+request.winner+', '+money(request.returnedMicroUSDC)+' back to the buyer. '+request.warning
+   const d=add('details','',out);d.open=true
+   add('summary','Inspect the unsigned request',d)
+   add('code',json,d)
+   const a=add('a','Save unsigned JSON',add('p','',d))
+   a.href='data:application/json;charset=utf-8,'+encodeURIComponent(json);a.download='arc-testnet-rescue.json'
+   const discardAt=Math.min(Date.now()+30000,Date.parse(request.expiryUTC)-90000)
+   const clear=()=>{if(d.isConnected){d.remove();note.textContent='Preview expired. Check the round again.';trigger.disabled=false}}
+   setTimeout(clear,Math.max(0,discardAt-Date.now()))
+   a.onclick=ev=>{if(Date.now()>=discardAt){ev.preventDefault();clear()}}
+  }catch{note.textContent='No request prepared. Recheck the public record and time remaining. At least 90 seconds and one missing opening are required.';trigger.disabled=false}
+ },'primary')
+}
+
+
 function render(r,input,block){
  const {s,plan,payout,files,finish,historical,complete}=r
  out.replaceChildren()
@@ -88,6 +153,8 @@ function render(r,input,block){
  const actions=add('div','',out,'next')
  if(historical)button(actions,'Check what actually happened',()=>run(s.contract===cases.award.contract?'award':'refund'),'primary')
  else if(s.contract===cases.award.contract)button(actions,'Compare the refund',()=>run('refund'),'primary')
+ else if(s.contract===cases.refund.contract&&payout)button(actions,'Could this refund have been avoided?',()=>run('rescue'),'primary')
+ else if(kind==='RECOVER'&&complete&&r.recovery.length===1&&s.expiry-s.now>=90)planAction(actions,s)
  else button(actions,'Compare the award',()=>run('award'),'primary')
  if(complete&&files.A.packet&&files.B.packet){
   const feedback=add('p','',out,'feedback');feedback.setAttribute('role','status')
@@ -137,19 +204,23 @@ async function run(id){
  document.querySelector('.intro').hidden=true
  document.querySelector('.running-title').hidden=false
  document.body.classList.add('started')
- const destination=['award','recover','refund'].includes(id)||/^0x[a-f0-9]{64}$/i.test(id)?'#'+id:location.pathname
+ const destination=['award','recover','refund','rescue'].includes(id)||/^0x[a-f0-9]{64}$/i.test(id)?'#'+id:location.pathname
  if(location.hash!==destination)history.replaceState(null,'',destination)
- for(const b of buttons){b.disabled=true;b.setAttribute('aria-pressed',String(b.id===id))}
+ for(const b of buttons){b.disabled=true;b.setAttribute('aria-pressed',String(b.id===(id==='rescue'?'refund':id)))}
  out.hidden=false;out.className='pending';out.replaceChildren();out.focus({preventScroll:true})
  const status=add('div','',out,'verdict')
- add('div',block?'HISTORICAL SIMULATION · DEC 10':id==='refund'?'SEPARATE REFUND ROUND · DEC 10':id==='award'?'RECORDED AWARD · DEC 10':'PUBLIC RECORD',status,'tag')
- add('h2',block?'Can A’s quote still count?':id==='award'?'Who got the advance?':id==='refund'?'Was the advance returned?':'Checking the record',status)
+ add('div',id==='rescue'?'REFUND REPLAY · SIMULATION':block?'HISTORICAL SIMULATION · DEC 10':id==='refund'?'SEPARATE REFUND ROUND · DEC 10':id==='award'?'RECORDED AWARD · DEC 10':'PUBLIC RECORD',status,'tag')
+ add('h2',id==='rescue'?'Could this refund have been avoided?':block?'Can A’s quote still count?':id==='award'?'Who got the advance?':id==='refund'?'Was the advance returned?':'Checking the record',status)
  const loading=add('p','Connecting to public sources…',status)
  add('progress','',out).setAttribute('aria-label','Reading public evidence')
  add('p','Your browser checks Arc, Walrus and drand directly. Public networks may take a moment to respond. Nothing is signed or sent.',out,'hint')
  window.scrollTo(0,0)
  try{
   if(!globalThis.SealedGrantPortalCore?.openBid)throw Error('BUNDLE_MISSING')
+  if(id==='rescue'){
+   const proof=await replay(message=>{loading.textContent=message})
+   showRescue(proof);return
+  }
   const r=await review(input,{block,progress:message=>{loading.textContent=block&&message.startsWith('Fetching')?'Retrieving the encrypted quotes from Walrus and checking their prices…':message}})
   render(r,input,block)
  }catch(e){
@@ -157,7 +228,8 @@ async function run(id){
   add('h2','Not verified.')
   add('p',e.message==='READ_LIMIT'?'The public Arc endpoint is busy. Wait a minute before checking again. No payment conclusion was drawn.':e.message==='BUNDLE_MISSING'?'The local verification bundle is missing. Serve the full extracted source including portal-core/portal-core.js.':e.message==='INPUT'?'Enter a Round v2 address or settlement transaction hash.':block?'The historical Arc state or simulation could not be confirmed. No result was inferred.':'Could not verify this round and payment on Arc testnet. Check the identifier, network and receipt.')
   button(out,'Retry this check',()=>run(id),'primary')
-  fallback(input,block)
+  if(id==='rescue')add('p','The complete rescue test needs Arc historical state, the two matching files and the public beacon. No payment change was inferred. Reproduce with node check-rescue.mjs.')
+  else fallback(input,block)
  }finally{
   busy=false;for(const b of buttons)b.disabled=false
   if(out.getBoundingClientRect().top<0)out.scrollIntoView({block:'start'})
@@ -166,5 +238,5 @@ async function run(id){
 for(const id of ['award','refund','recover'])$(id).onclick=()=>run(id)
 $('lookup').onsubmit=e=>{e.preventDefault();run($('input').value.trim())}
 const start=location.hash.slice(1)
-if(['award','refund','recover'].includes(start))run(start)
+if(['award','refund','recover','rescue'].includes(start))run(start)
 else if(/^0x[0-9a-f]{64}$/i.test(start)){$('own').open=true;$('input').value=start;run(start)}

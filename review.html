@@ -32,15 +32,15 @@
 <button id="refund"><b>Refund</b><span>Compare another round</span></button>
 </div>
 <section id="result" hidden tabindex="-1" aria-live="polite"></section>
-<details id="own"><summary>Check another round or settlement</summary>
+<details id="own"><summary>Check a round or prepare a rescue</summary>
 <form id="lookup"><label for="input">Public Arc testnet Round v2 address or settlement transaction hash</label>
 <div class="lookup"><input id="input" required maxlength="66" spellcheck="false" autocomplete="off" placeholder="0x…" pattern="0x([a-fA-F0-9]{40}|[a-fA-F0-9]{64})"><button>Check record</button></div>
 <small>Use a public identifier from a trusted source, never a key. To verify transfers, use the settlement transaction. Only public data is checked.</small></form></details>
 </section>
 
 <details id="limits"><summary>How this check works</summary>
-<p>This browser reads the Round v2 bytecode, roster, commitments and opening state at a pinned block on Arc testnet. It fetches the encrypted Morse files from Walrus and compares their SHA256 fingerprints. For an eligible quote, Quicknet’s public beacon unlocks the price. The browser checks the supplier, payee, round and commitment. It does not open an unrecorded quote after expiry.</p>
-<p>Both prices must be recorded on Arc before expiry. The lower price wins, with A first on ties. When both qualify, expiry does not cancel the award. Otherwise the buyer can recover the budget after expiry. Anyone can call the contract. This page only reads and simulates.</p>
+<p>This browser reads the Round v2 bytecode, roster, commitments and opening state at a pinned block on Arc testnet. It fetches the encrypted Morse files from Walrus and compares their SHA256 fingerprints. For an eligible quote, Quicknet’s public beacon unlocks the price. The browser checks the supplier, payee, round and commitment. The refund replay reconstructs a synthetic opening at a past block. It cannot change history. The public lookup does not decrypt an unrecorded quote after expiry.</p>
+<p>Both prices must be recorded on Arc before expiry. The lower price wins, with A first on ties. When both qualify, expiry does not cancel the award. Otherwise the buyer can recover the budget after expiry. Anyone can call the contract. A supported live round with one opening missing and at least 90 seconds left can produce an unsigned rescue request after a fresh simulation. It still needs a signer and gas. This page never signs or submits.</p>
 <p>Payment is an advance, not proof of delivery. The contract checks commitments and blob references, not file availability. This check trusts the public RPC, the downloaded code and the pinned beacon network. It cannot prove bidder intent or why an opening was missed.</p>
 <p>Without a browser, use Node 26 in the matching source checkout: <code>node check-round.mjs award</code> or <code>node check-round.mjs refund</code>. Use <code>node check-round.mjs award 76648729</code> for the historical recovery.</p>
 </details>

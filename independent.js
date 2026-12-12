@@ -63,6 +63,7 @@ export async function rpc(method,params) {
  }
  const b=await data('https://rpc.testnet.arc.io/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})},1500000)
  const x=JSON.parse(new TextDecoder().decode(b))
+ requireOk(x?.jsonrpc==='2.0'&&x.id===1&&!(x.error&&x.result!=null),'ARC_UNAVAILABLE')
  if(x.error&&method==='eth_call'&&/execution reverted/i.test(x.error.message))throw Error('CALL_REVERTED')
  requireOk(x.id===1&&!x.error&&x.result!=null,'ARC_UNAVAILABLE')
  return x.result
