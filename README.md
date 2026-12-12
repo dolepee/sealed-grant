@@ -2,11 +2,11 @@
 
 A buyer requests the same work from two qualified suppliers and puts the maximum advance in escrow. A single visible price cannot win. After the scheduled public beacon, **anyone can retrieve a valid registered quote from Walrus and open it on Arc before expiry**. Neither the buyer nor the service operator holds a private release key. If nobody completes both openings in time, the buyer can recover the advance instead. Recovery needs available files, a published beacon and a timely transaction. It is not automatic.
 
-**[Try the sealed purchase replay](https://sealed-grant-portal.qdworld001.workers.dev/)**. The examples are synthetic procurement rounds from December 10, 2026. No new purchase is claimed. Source base: [3bed0b2](https://github.com/dolepee/sealed-grant/tree/3bed0b2b3851c88f6d4e685bab561322a765f709).
+**[Try the sealed purchase replay](https://sealedgrant.dolepee.com/)**. The examples are synthetic procurement rounds from December 10, 2026. No new purchase is claimed. Source base: [3bed0b2](https://github.com/dolepee/sealed-grant/tree/3bed0b2b3851c88f6d4e685bab561322a765f709).
 
 ## See the cheaper quote change the outcome
 
-Select **Recover the missing quote** in the [browser preview](https://sealed-grant-portal.qdworld001.workers.dev/). The browser reads Arc, Walrus and drand directly. Check the [release manifest](https://sealed-grant-portal.qdworld001.workers.dev/release.json) or try the [alternate static replay](https://dolepee.github.io/sealed-grant/). Both previews are read only.
+Select **Recover the missing quote** in the [browser preview](https://sealedgrant.dolepee.com/). The browser reads Arc, Walrus and drand directly. Check the [release manifest](https://sealedgrant.dolepee.com/release.json) or try the [alternate static replay](https://dolepee.github.io/sealed-grant/). Both previews are read only.
 
 For local use, run `python3 -m http.server 8791 --bind 127.0.0.1` and visit http://127.0.0.1:8791/. Stop the server with Ctrl+C. No wallet, app API or contracts installation is needed for the top review controls.
 
@@ -34,7 +34,7 @@ See [the reproduction guide](INDEPENDENT-REVIEW.md) for source checks, limitatio
 
 
 
-[Open the original receipt records](https://sealed-grant-portal.qdworld001.workers.dev/#verify-outcomes) to verify the award and refund rounds without an account or wallet. Open the original award or refund record, then **Check receipt A** or **Check receipt B** to compare the Morse file with its Arc registration. The hosted preview is read only; new encrypted uploads require an operator running the local service.
+[Open the original receipt records](https://sealedgrant.dolepee.com/#verify-outcomes) to verify the award and refund rounds without an account or wallet. Open the original award or refund record, then **Check receipt A** or **Check receipt B** to compare the Morse file with its Arc registration. The hosted preview is read only; new encrypted uploads require an operator running the local service.
 
 A buyer sets one scope, prequalifies two suppliers, and escrows the maximum advance on Arc testnet. Suppliers submit prices sealed until a public drand round. When both offers open correctly, the lower bid receives the advance and the buyer gets the balance. If a bid is missing or cannot open, the remaining bidder cannot win by default; after expiry the buyer can recover the escrow.
 
