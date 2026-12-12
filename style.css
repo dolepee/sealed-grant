@@ -19,3 +19,4 @@ nav[aria-label="Independent review"] a:hover{box-shadow:0 0 0 1px #154f3e}
 .tender nav{margin:14px 0 8px}
 .archive{border-top:1px solid #a4b6a9;padding:16px 0}
 @media(max-width:540px){.tender{padding:14px;margin:16px 0 12px}.tender .seat{font-size:15px}.tender small{font-size:10px}.tender p{font-size:15px}body h1{font-size:38px}}
+header img[src="logo.svg"]{width:1.18em;height:1.18em;vertical-align:-.23em;margin-right:.16em}

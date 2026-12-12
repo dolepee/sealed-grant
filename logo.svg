@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="Sealed Grant">
+  <path fill="#123e35" d="M18 2a3 3 0 0 1 4 0l16 16a3 3 0 0 1 0 4L22 38a3 3 0 0 1-4 0L2 22a3 3 0 0 1 0-4Z"/>
+  <path d="m8 17 12 8 12-8" fill="none" stroke="#faf6e9" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="m20 13 6 6-6 6-6-6Z" fill="#e6c16c" stroke="#123e35" stroke-width="1.8"/>
+</svg>

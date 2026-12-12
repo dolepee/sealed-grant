@@ -11,7 +11,7 @@ const target=resolve(process.argv[2])
 assert(!target.startsWith(base))
 await mkdir(target,{mode:0o700})
 await mkdir(join(target,'portal-core'))
-const files=['index.html','style.css','review.html','review.css','review.js','independent.js','payout-check.js','portal-core/portal-core.js','portal-core/THIRD-PARTY-NOTICES.txt']
+const files=['index.html','logo.svg','favicon.svg','style.css','review.html','review.css','review.js','independent.js','payout-check.js','portal-core/portal-core.js','portal-core/THIRD-PARTY-NOTICES.txt']
 const manifest={}
 async function save(name,bytes){
  await writeFile(join(target,name),bytes,{flag:'wx'})

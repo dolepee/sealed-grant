@@ -3,3 +3,4 @@
 #walletPicker{font:inherit;max-width:100%;min-height:2.7rem;padding:.4rem .7rem;border:1px solid #486658;border-radius:.3rem;background:white;color:#173b37}
 
 #receiptStatus:not(:empty){border-left:3px solid #66896a;background:#e8ede3;padding:.75rem 1rem;font-variant-numeric:tabular-nums;margin:1rem 0 .6rem}#receiptDetails summary{cursor:pointer;color:#17533e}#receiptDetails summary:focus-visible{outline:3px solid #a75319;outline-offset:3px}
+header img[src="logo.svg"]{width:1.18em;height:1.18em;vertical-align:-.23em;margin-right:.16em}

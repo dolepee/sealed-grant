@@ -21,7 +21,7 @@ const live = {ok:true,chainId:5042002,contract:sponsor,scope,funded:true,done:fa
       outbound.push([route.request().method(),u.pathname,u.search]);
       if (u.pathname === '/api/round') return route.fulfill({json:result});
       if (u.pathname === '/portal-core.js') return route.fulfill({contentType:'text/javascript',body:'window.SealedGrantPortalCore={scopeHash(t){return t==='+JSON.stringify(terms)+'?'+JSON.stringify(scope)+':"0x"+"f".repeat(64)}}'});
-      const name = {'/share.html':'share.html','/share.js':'share.js','/round.css':'round.css'}[u.pathname];
+      const name = {'/share.html':'share.html','/share.js':'share.js','/round.css':'round.css','/logo.svg':'logo.svg','/favicon.svg':'favicon.svg'}[u.pathname];
       if (!name) return route.abort();
       return route.fulfill({path:path.join(root,name)});
     });
