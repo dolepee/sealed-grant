@@ -1,5 +1,5 @@
 import {replay,prepare} from './rescue.js'
-import {review,swapped,cases} from './independent.js'
+import {review,swapped,cases,arcReader,transportIssue} from './independent.js'
 const $=id=>document.getElementById(id), out=$('result')
 const money=n=>String(BigInt(n)/1000000n)+'.'+String(BigInt(n)%1000000n).padStart(6,'0').replace(/0{1,4}$/,'')
 const stamp=n=>new Date(n*1000).toISOString().replace('T',' ').replace('.000Z',' UTC')
@@ -200,8 +200,57 @@ function render(r,input,block){
  }
 }
 let busy=false
+const record=$('record'),checkRescue=$('checkRescue'),live=$('readStatus')
+function preview(){
+ if(busy)return
+ document.querySelector('.intro').hidden=true
+ document.querySelector('.running-title').hidden=false
+ document.body.classList.add('started')
+ if(location.hash!=='#rescue')history.replaceState(null,'','#rescue')
+ for(const b of document.querySelectorAll('.choices button'))b.setAttribute('aria-pressed',String(b.id==='rescue'))
+ out.hidden=true;out.replaceChildren();record.hidden=false
+ live.textContent='Optional browser check using Arc testnet, Walrus and drand. No wallet. Nothing is signed or sent.'
+ window.scrollTo(0,0)
+}
+async function runReplay(provider='arc'){
+ if(busy)return
+ busy=true
+ const controls=document.querySelectorAll('.choices button, #lookup button, #checkRescue')
+ controls.forEach(b=>b.disabled=true)
+ const label=provider==='arc'?'Arc’s public RPC':'dRPC for Arc testnet'
+ live.replaceChildren()
+ const message=add('p','Starting a fresh check…',live)
+ add('progress','',live).setAttribute('aria-label','Checking the public record')
+ add('p','Using '+label+'. The figures above are still the recorded example.',live)
+ try{
+  const result=await replay(text=>{message.textContent=text},arcReader(provider))
+  showRescue(result)
+  live.replaceChildren()
+  out.querySelector('.tag').textContent='RECHECKED NOW · '+(provider==='arc'?'ARC PUBLIC RPC':'DRPC ON ARC TESTNET')+' · HISTORICAL SIMULATION'
+  record.hidden=true;out.hidden=false;out.focus({preventScroll:true})
+  window.scrollTo(0,0)
+ }catch(e){
+  live.replaceChildren()
+  add('b','Live check not verified.',live)
+  const transport=transportIssue(e)
+  const why=e.message==='READ_LIMIT'?label+' is busy. Wait a minute before trying it again.':transport?'The public network read did not finish.':'The evidence or simulation could not be confirmed.'
+  add('p',why+' The recorded example and receipt links remain available. No new result was inferred.',live)
+  if(transport&&provider==='arc'){
+   button(live,'Restart with dRPC',()=>runReplay('drpc'),'primary')
+   add('p','This sends the same public Arc queries to dRPC instead. Every check starts again.',live)
+  }
+  if(live.getBoundingClientRect().bottom>innerHeight)live.scrollIntoView({block:'center'})
+ }finally{
+  busy=false;controls.forEach(b=>b.disabled=false)
+ }
+}
+checkRescue.onclick=()=>runReplay()
+$('rescue').onclick=preview
+
 async function run(id){
  if(busy)return
+ if(id==='rescue')return preview()
+ record.hidden=true
  busy=true
  const block=id==='recover'?cases.award.checkpoint:undefined
  const input=block?cases.award.contract:Object.hasOwn(cases,id)?cases[id].hash:id
@@ -211,21 +260,17 @@ async function run(id){
  document.body.classList.add('started')
  const destination=['award','recover','refund','rescue'].includes(id)||/^0x[a-f0-9]{64}$/i.test(id)?'#'+id:location.pathname
  if(location.hash!==destination)history.replaceState(null,'',destination)
- for(const b of buttons){b.disabled=true;b.setAttribute('aria-pressed',String(b.id===(id==='rescue'?'refund':id)))}
+ for(const b of buttons){b.disabled=true;b.setAttribute('aria-pressed',String(b.id===id))}
  out.hidden=false;out.className='pending';out.replaceChildren();out.focus({preventScroll:true})
  const status=add('div','',out,'verdict')
- add('div',id==='rescue'?'REFUND REPLAY · SIMULATION':block?'HISTORICAL SIMULATION · DEC 10':id==='refund'?'SEPARATE REFUND ROUND · DEC 10':id==='award'?'RECORDED AWARD · DEC 10':'PUBLIC RECORD',status,'tag')
- add('h2',id==='rescue'?'Can one caller open both quotes?':block?'Can A’s quote still count?':id==='award'?'Who got the advance?':id==='refund'?'Was the advance returned?':'Checking the record',status)
+ add('div',block?'HISTORICAL SIMULATION · DEC 10':id==='refund'?'SEPARATE REFUND ROUND · DEC 10':id==='award'?'RECORDED AWARD · DEC 10':'PUBLIC RECORD',status,'tag')
+ add('h2',block?'Can A’s quote still count?':id==='award'?'Who got the advance?':id==='refund'?'Was the advance returned?':'Checking the record',status)
  const loading=add('p','Connecting to public sources…',status)
  add('progress','',out).setAttribute('aria-label','Reading public evidence')
  add('p','Your browser checks Arc, Walrus and drand directly. Public networks may take a moment to respond. Nothing is signed or sent.',out,'hint')
  window.scrollTo(0,0)
  try{
   if(!globalThis.SealedGrantPortalCore?.openBid)throw Error('BUNDLE_MISSING')
-  if(id==='rescue'){
-   const proof=await replay(message=>{loading.textContent=message})
-   showRescue(proof);return
-  }
   const r=await review(input,{block,progress:message=>{loading.textContent=block&&message.startsWith('Fetching')?'Retrieving the encrypted quotes from Walrus and checking their prices…':message}})
   render(r,input,block)
  }catch(e){
@@ -233,8 +278,7 @@ async function run(id){
   add('h2','Not verified.')
   add('p',e.message==='READ_LIMIT'?'The public Arc endpoint is busy. Wait a minute before checking again. No payment conclusion was drawn.':e.message==='BUNDLE_MISSING'?'The local verification bundle is missing. Serve the full extracted source including portal-core/portal-core.js.':e.message==='INPUT'?'Enter a Round v2 address or settlement transaction hash.':block?'The historical Arc state or simulation could not be confirmed. No result was inferred.':'Could not verify this round and payment on Arc testnet. Check the identifier, network and receipt.')
   button(out,'Retry this check',()=>run(id),'primary')
-  if(id==='rescue')add('p','The complete rescue test needs Arc historical state, the two matching files and the public beacon. No payment change was inferred. Reproduce with node check-rescue.mjs.')
-  else fallback(input,block)
+  fallback(input,block)
  }finally{
   busy=false;for(const b of buttons)b.disabled=false
   if(out.getBoundingClientRect().top<0)out.scrollIntoView({block:'start'})
@@ -243,5 +287,7 @@ async function run(id){
 for(const id of ['award','refund','recover'])$(id).onclick=()=>run(id)
 $('lookup').onsubmit=e=>{e.preventDefault();run($('input').value.trim())}
 const start=location.hash.slice(1)
-if(['award','refund','recover','rescue'].includes(start))run(start)
+if(start==='lookup'){record.hidden=true;$('own').open=true;$('input').focus()}
+else if(!start||start==='rescue')preview()
+else if(['award','refund','recover'].includes(start))run(start)
 else if(/^0x[0-9a-f]{64}$/i.test(start)){$('own').open=true;$('input').value=start;run(start)}

@@ -37,7 +37,7 @@ for(const name of files){
  }
  await save(name,bytes)
 }
-const policy="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.drand.sh https://rpc.testnet.arc.io https://aggregator.walrus-testnet.walrus.space; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+const policy="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.drand.sh https://rpc.testnet.arc.io https://arc-testnet.drpc.org https://aggregator.walrus-testnet.walrus.space; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 await save('_headers',"/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Cache-Control: no-store\n  Content-Security-Policy: "+policy+"\n")
 await writeFile(join(target,'candidate.json'),JSON.stringify({status:'Standalone read-only preview candidate. No deployment implied.',base:'3bed0b2b3851c88f6d4e685bab561322a765f709',sha256:manifest},null,2)+'\n',{flag:'wx'})
 console.log('Built standalone preview. No deployment performed.')

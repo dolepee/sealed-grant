@@ -36,12 +36,19 @@ async function fetchData(url,opts,cap) {
 }
 // Coalesce simultaneous getter calls only. Responses are bound by RPC id,
 // never by the order returned. A missing or duplicated answer fails the check.
+export function arcReader(provider='arc'){
+ requireOk(['arc','drpc'].includes(provider),'BAD_PROVIDER')
+ const endpoint=provider==='drpc'?'https://arc-testnet.drpc.org/':'https://rpc.testnet.arc.io/'
 let queued=[]
 async function flush(){
  const items=queued;queued=[]
+ const limit=provider==='drpc'?10:12
+ for(let i=0;i<items.length;i+=limit)await chunk(items.slice(i,i+limit))
+}
+async function chunk(items){
  try{
   const messages=items.map(({params},i)=>({jsonrpc:'2.0',method:'eth_call',params,id:i+1}))
-  const b=await data('https://rpc.testnet.arc.io/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(messages)},1500000)
+  const b=await data(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(messages)},1500000)
   const results=JSON.parse(new TextDecoder().decode(b))
   requireOk(Array.isArray(results)&&results.length===items.length,'ARC_BATCH_UNAVAILABLE')
   const byId=new Map(results.map(x=>[x.id,x]))
@@ -53,7 +60,7 @@ async function flush(){
   items.forEach((item,i)=>item.resolve(values[i]))
  }catch(e){for(const item of items)item.reject(e)}
 }
-export async function rpc(method,params) {
+return async function read(method,params) {
  requireOk(['eth_getBlockByNumber','eth_chainId','eth_getCode','eth_call','eth_getTransactionReceipt'].includes(method),'READ_ONLY')
  if(method==='eth_call'&&typeof params?.[0]?.data==='string'&&params[0].data.slice(2,10)!==keccak('finish()').slice(0,8)&&params[0].data.length<=74){
   return new Promise((resolve,reject)=>{
@@ -61,12 +68,18 @@ export async function rpc(method,params) {
    queued.push({params,resolve,reject})
   })
  }
- const b=await data('https://rpc.testnet.arc.io/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})},1500000)
+ const b=await data(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})},1500000)
  const x=JSON.parse(new TextDecoder().decode(b))
  requireOk(x?.jsonrpc==='2.0'&&x.id===1&&!(x.error&&x.result!=null),'ARC_UNAVAILABLE')
  if(x.error&&method==='eth_call'&&/execution reverted/i.test(x.error.message))throw Error('CALL_REVERTED')
  requireOk(x.id===1&&!x.error&&x.result!=null,'ARC_UNAVAILABLE')
  return x.result
+}
+}
+export const rpc=arcReader()
+// Only transport failures may offer a new, independent provider check.
+export function transportIssue(e){
+ return ['TimeoutError','AbortError'].includes(e?.name)||/^(READ_LIMIT|READ_TEMPORARY|READ_UNAVAILABLE|Failed to fetch|fetch failed|Load failed|NetworkError.*)$/.test(e?.message)
 }
 // Public Round v2 bytecode mask from storage/receipt-core.mjs; every occurrence of each immutable must match.
 const template={"bytes":3746,"sha":"f12412bc89176dd55cacdfee78cf07aed735e559d05adf26313e504934eb792a","offsets":[[906,2073,2565,2921,3087],[526,1846,1989,2487,3126],[867,1542,2285,2815],[320,1592,2340,2777],[423,1480,1902],[604,1155,2191],[692,1208,2398],[565,1037],[487,999],[731,1304,2035,2527,2684,3039,3163]]};

@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://sealedgrant.dolepee.com/purchase.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sealed Grant. Supplier A’s quote remains sealed beside Supplier B’s opened price of 0.10 test USDC.">
+<meta property="og:image:alt" content="Sealed Grant. Two sealed quotes in a refunded purchase.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://sealedgrant.dolepee.com/purchase.png">
 </head>
@@ -27,19 +27,50 @@
 <section id="choices">
 <h1 class="running-title" hidden>Check the purchase</h1>
 <div class="choices">
+<button id="rescue"><b>Rescue</b><span>Replay both openings</span></button>
 <button id="recover"><b>Recover</b><span>Simulate A’s opening</span></button>
 <button id="award"><b>Award</b><span>Check the payment</span></button>
 <button id="refund"><b>Refund</b><span>Compare another round</span></button>
 </div>
+<section id="record" aria-labelledby="recordTitle">
+<div class="verdict">
+<p class="tag">RECORDED EXAMPLE · DEC 10 · NOT A FRESH CHECK</p>
+<h2 id="recordTitle">Could one caller have saved this purchase?</h2>
+<p>At block 76,583,089, neither price was open. A past simulation opened both and paid the lower bidder in one call. The actual purchase ended in a refund.</p>
+<div class="flows">
+<div><small>Actual refund</small><strong>0.00<span> to A</span></strong><small>0.10 to buyer</small></div>
+<div><small>Historical simulation</small><strong>0.08<span> to A</span></strong><small>0.02 to buyer</small></div>
+</div>
+<p>Test USDC · B received nothing in either case.</p>
+</div>
+<div class="next">
+<button type="button" id="checkRescue" class="primary">Recheck with live public data</button>
+<a href="https://explorer.testnet.arc.io/tx/0x72142f80da2f97f78b78c0640f6a3ad44208cb5d2f28d98f1a782e6888f60ebf" target="_blank" rel="noreferrer">Actual refund receipt ↗</a>
+</div>
+<div id="readStatus" role="status" aria-live="polite"></div>
+<ol class="steps">
+<li><small>4m 25s left</small><div><b>Neither quote could win alone.</b><p>Both suppliers had registered. The same simulation failed with no price, only A, or only B.</p></div></li>
+<li><small>Same block</small><div><b>One caller could open both and settle.</b><p>Morse recorded the files. Walrus served the encrypted quotes. The drand beacon unlocked A’s 0.08 and B’s 0.10. Arc accepted both openings and settlement together in simulation.</p></div></li>
+<li><small>Real outcome</small><div><b>Only B opened in time.</b><p>A simulated attempt to add A after expiry failed. The buyer got the full 0.10 back.</p></div></li>
+</ol>
+<div class="sources">
+<a href="https://suiscan.xyz/testnet/object/0x02dd2b483141defa25e758de414ae494c4a8a91dd403d74a9a74c8715063bc2d" target="_blank" rel="noreferrer">A’s Morse file ↗</a>
+<a href="https://aggregator.walrus-testnet.walrus.space/v1/blobs/3Rhp_bADtazPzkDKYkRIgqMVEZsietQmfg7zmIfGGlk" target="_blank" rel="noreferrer">A on Walrus ↗</a>
+<a href="https://aggregator.walrus-testnet.walrus.space/v1/blobs/E29xMl15evHUXd1XCHZgQdGLUqJePc0KxCvi-SrEEJw" target="_blank" rel="noreferrer">B on Walrus ↗</a>
+<a href="https://explorer.testnet.arc.io/tx/0x1a738b117f77f9a160f84b426b7a7d85a40dd153808c1e8f46a4459df5845bbf" target="_blank" rel="noreferrer">B’s opening ↗</a>
+<a href="https://github.com/dolepee/sealed-grant/blob/main/proof/RESCUE.md" target="_blank" rel="noreferrer">Reproduce the test ↗</a>
+</div>
+<p><a href="https://explorer.testnet.arc.io/tx/0xfa1056d718df3953a35027272e2963e75f10b1cc4f4be40c9dbda5b5a9e2b67f" target="_blank" rel="noreferrer">See an actual award in a different round ↗</a></p>
+</section>
 <section id="result" hidden tabindex="-1" aria-live="polite"></section>
 <details id="own"><summary>Check a round or prepare a rescue</summary>
-<form id="lookup"><label for="input">Public Arc testnet Round v2 address or settlement transaction hash</label>
+<form id="lookup"><label for="input">Public Arc testnet Round v2 address or direct settlement hash</label>
 <div class="lookup"><input id="input" required maxlength="66" spellcheck="false" autocomplete="off" placeholder="0x…" pattern="0x([a-fA-F0-9]{40}|[a-fA-F0-9]{64})"><button>Check record</button></div>
-<small>Use a public identifier from a trusted source, never a key. To verify transfers, use the settlement transaction. Only public data is checked.</small></form></details>
+<small>Use a public identifier from a trusted source, never a key. For transfers, use a direct Round settlement hash. Routed rescue receipts are not supported here. Only public data is checked.</small></form></details>
 </section>
 
 <details id="limits"><summary>How this check works</summary>
-<p>This browser reads the Round v2 bytecode, roster, commitments and opening state at a pinned block on Arc testnet. It fetches the encrypted Morse files from Walrus and compares their SHA256 fingerprints. For an eligible quote, Quicknet’s public beacon unlocks the price. The browser checks the supplier, payee, round and commitment. The refund replay reconstructs a synthetic opening at a past block. It cannot change history. The public lookup does not decrypt an unrecorded quote after expiry.</p>
+<p>This browser reads the Round v2 bytecode, roster, commitments and opening state at a pinned block on Arc testnet. It fetches the encrypted Morse files from Walrus and compares their SHA256 fingerprints. For an eligible quote, Quicknet’s public beacon unlocks the price. Only after a failed Arc network read can you request a full restart of the named rescue through dRPC. The browser checks the supplier, payee, round and commitment. The refund replay reconstructs a synthetic opening at a past block. It cannot change history. The public lookup does not decrypt an unrecorded quote after expiry.</p>
 <p>Both prices must be recorded on Arc before expiry. The lower price wins, with A first on ties. When both qualify, expiry does not cancel the award. Otherwise the buyer can recover the budget after expiry. Anyone can call the contract. A supported live round with either or both openings missing and at least 90 seconds left can produce an unsigned rescue request after a fresh simulation. It still needs a signer and gas. This page never signs or submits.</p>
 <p>Payment is an advance, not proof of delivery. The contract checks commitments and blob references, not file availability. This check trusts the public RPC, the downloaded code and the pinned beacon network. It cannot prove bidder intent or why an opening was missed.</p>
 <p>Without a browser, use Node 26 in the matching source checkout: <code>node check-round.mjs award</code> or <code>node check-round.mjs refund</code>. Use <code>node check-round.mjs award 76648729</code> for the historical recovery.</p>

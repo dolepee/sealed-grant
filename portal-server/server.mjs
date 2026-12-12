@@ -26,7 +26,7 @@ export function server({getRound=roundView,getBlob=makeMorseReader(),gate=null,l
    const type=MIME[name.split('.').pop()];
    if(u.search||req.url.includes('..')||req.url.includes('%')||req.url.startsWith('//'))return json(res,400,{ok:false,error:'INVALID_ASSET'});
    try{const mapped=['portal-core.js','THIRD-PARTY-NOTICES.txt'].includes(name)?'portal-core/'+name:name;const data=await readFile(new URL('../'+mapped,import.meta.url));
-    const connect=name==='review.html'?"'self' https://api.drand.sh https://rpc.testnet.arc.io https://aggregator.walrus-testnet.walrus.space":name==='portal.html'?"'self' https://api.drand.sh":"'self'";
+    const connect=name==='review.html'?"'self' https://api.drand.sh https://rpc.testnet.arc.io https://arc-testnet.drpc.org https://aggregator.walrus-testnet.walrus.space":name==='portal.html'?"'self' https://api.drand.sh":"'self'";
     res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src "+connect+"; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'");
     res.writeHead(200,{'Content-Type':type});return res.end(data);
    }catch{return json(res,404,{ok:false,error:'NOT_FOUND'});}

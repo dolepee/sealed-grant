@@ -113,3 +113,21 @@ code{word-break:break-word}
 .steps small{color:#17604c;padding-top:3px;font:600 14px/1.4 system-ui}
 .steps p{margin:4px 0 0;font-size:15px;color:#304b43}
 @media(max-width:550px){.steps li{grid-template-columns:1fr;gap:3px;padding:11px 0}.steps p{font-size:14px}.steps small{padding-top:0}}
+/* The dated evidence is readable even without the public networks. */
+.choices{grid-template-columns:repeat(4,minmax(0,1fr))}
+#record{background:#fffef8;box-shadow:0 0 0 1px #c7d0c2;margin:22px 0;padding:0 30px 16px;border-radius:9px}
+#record .verdict{background:#113e34;color:#fffcf0;margin:0 -30px;padding:26px 30px;border-radius:9px 9px 0 0}
+#record .next{display:flex;align-items:center;gap:14px 22px;padding:18px 0 8px}
+#readStatus{font-size:14px;color:#355649}
+#readStatus p{margin:6px 0 10px}
+#readStatus b{color:#933701}
+.sources{display:flex;gap:10px 20px;flex-wrap:wrap;font-size:15px}
+@media(max-width:660px){
+ #record{margin:16px 0;padding:0 16px 10px}
+ #record .verdict{margin:0 -16px;padding:18px 16px}
+ #record .next{gap:10px;padding-top:14px}
+ #record .next button{width:100%;min-height:46px}
+ #record .verdict p{line-height:1.42;font-size:15px}
+ #record .verdict p.tag{font-size:10px;letter-spacing:.03em}
+ .started .choices button{padding:13px 0;font-size:14px}
+}

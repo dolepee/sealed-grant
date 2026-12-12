@@ -4,13 +4,15 @@ A buyer requests the same work from two qualified suppliers and puts the maximum
 
 **[Try the sealed purchase replay](https://sealedgrant.dolepee.com/)**. The examples are synthetic procurement rounds from December 10, 2026. No new purchase is claimed. Source base: [3bed0b2](https://github.com/dolepee/sealed-grant/tree/3bed0b2b3851c88f6d4e685bab561322a765f709).
 
-## If no one opens the quotes
+## Start with the missed award
 
 [Replay a purchase before either price was opened](https://sealedgrant.dolepee.com/review.html#rescue). A single caller could have retrieved both Morse files from Walrus, unlocked them using drand and opened both quotes plus settlement on Arc in one call. Compare the simulation with the real refund on the same purchase. No funds move during this check.
 
+The recorded example and public receipt links load without a chain request. Select **Recheck with live public data** to recompute the historical test. A network failure is not a verified check. If the public Arc endpoint is unreachable or rate limited, you can choose **Restart with dRPC**. This sends the same public requests to another Arc testnet provider and starts the proof from scratch. It does not bypass a failed commitment, a different chain or a contract refusal. No provider can replace missing Walrus files or a broken beacon.
+
 ## See the cheaper quote change the outcome
 
-Select **Recover the missing quote** in the [browser preview](https://sealedgrant.dolepee.com/). The browser reads Arc, Walrus and drand directly. Check the [release manifest](https://sealedgrant.dolepee.com/release.json) or try the [alternate static replay](https://dolepee.github.io/sealed-grant/). Both previews are read only. The alternate static site is an older fallback without the latest rescue test.
+For a separate paid purchase, select **Recover the missing quote** in the [browser preview](https://sealedgrant.dolepee.com/). The browser reads Arc, Walrus and drand directly. Check the [release manifest](https://sealedgrant.dolepee.com/release.json) or try the [alternate static replay](https://dolepee.github.io/sealed-grant/). Both previews are read only. The alternate static site is an older fallback without the latest rescue test.
 
 For local use, run `python3 -m http.server 8791 --bind 127.0.0.1` and visit http://127.0.0.1:8791/. Stop the server with Ctrl+C. No wallet, app API or contracts installation is needed for the top review controls.
 
