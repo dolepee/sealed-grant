@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Sealed Grant | Open the sealed offers</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="review.css"><script src="portal-core/portal-core.js" defer></script><script type="module" src="review.js"></script></head>
+<body>
+<header><a href="./">◈ &nbsp; Sealed Grant</a><span class="tag">ARC TESTNET</span></header>
+<main>
+<section class="intro">
+<p class="tag">SUPPLIER REVIEW &nbsp; / &nbsp; NO WALLET</p>
+<h1>What if one quote never opens?</h1>
+<p>Suppliers submit a sealed price for the same work. After a public time signal, anyone can open the registered quotes before expiry. Neither the buyer nor the original website has to release a key.</p>
+</section>
+<section id="choices">
+<p class="tag">10 DEC 2026 &nbsp; / &nbsp; TWO RECORDED TEST ROUNDS</p>
+<div class="choices">
+<button id="recover"><b>Find the missing quote</b><span>A registered in time. Can its price still count?</span></button>
+<button id="award"><b>Verify the award</b><span>Who opened the offers and who was paid?</span></button>
+<button id="refund"><b>Verify the refund</b><span>Check why neither supplier won.</span></button>
+</div>
+<details id="own"><summary>Check another round or settlement</summary>
+<form id="lookup"><label for="input">Public Arc testnet Round v2 address or settlement transaction hash</label>
+<div class="lookup"><input id="input" required maxlength="66" spellcheck="false" autocomplete="off" placeholder="0x…" pattern="0x([a-fA-F0-9]{40}|[a-fA-F0-9]{64})"><button>Check record</button></div>
+<small>Use a public identifier from a trusted source, never a key. To verify transfers, use the settlement transaction. Only public data is checked.</small></form></details>
+</section>
+<section id="result" hidden tabindex="-1" aria-live="polite"></section>
+<details id="limits"><summary>How this check works</summary>
+<p>This browser reads the Round v2 bytecode, roster, commitments and opening state at a pinned block on Arc testnet. It fetches the encrypted Morse files from Walrus and compares their SHA256 fingerprints. For an eligible quote, Quicknet’s public beacon unlocks the price. The browser checks the supplier, payee, round and commitment. It does not open an unrecorded quote after expiry.</p>
+<p>Both prices must be recorded on Arc before expiry. The lower price wins, with A first on ties. When both qualify, expiry does not cancel the award. Otherwise the buyer can recover the budget after expiry. Anyone can call the contract. This page only reads and simulates.</p>
+<p>Payment is an advance, not proof of delivery. The contract checks commitments and blob references, not file availability. This check trusts the public RPC, the downloaded code and the pinned beacon network. It cannot prove bidder intent or why an opening was missed.</p>
+<p>Without a browser, use Node 26 in the matching source checkout: <code>node check-round.mjs award</code> or <code>node check-round.mjs refund</code>. Use <code>node check-round.mjs award 76648729</code> for the historical recovery.</p>
+</details>
+</main></body></html>

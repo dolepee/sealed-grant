@@ -1,0 +1,16 @@
+{
+  "status": "Standalone read-only preview candidate. No deployment implied.",
+  "base": "3bed0b2b3851c88f6d4e685bab561322a765f709",
+  "sha256": {
+    "index.html": "da6fbc9b731658271d7300cae26e796fcca3cf4cd3d157b232458869682c9a59",
+    "style.css": "e308b590e67cf553cf314bf48f7d1e57273f555b9c2eecf34aaa19c9ae454d7c",
+    "review.html": "ccabd8bde0d71b5a042559927e5de6afed53d6c71073a48a48d4c8760cc90ba2",
+    "review.css": "0b2e07ab6ecfbe58d1188cd7dcc7710111f0657dae2594f57d74336c1b061b0b",
+    "review.js": "79d9abd6384b782ae1a89c8691adde22621edef2857aeb33837ac30e39a93787",
+    "independent.js": "5d36d91fef0e1a878766a375d0263d3c6694d5c520152f8a0ab2c8643f6241d4",
+    "payout-check.js": "e28e63456ebbed1e828a26f8b425b23b63810a03c634b045dd5d9c79a4e6e13e",
+    "portal-core/portal-core.js": "47d3d2f7dd0865447e227bbea22eb3a08db6f8ae76403d301a36486e229ccc4e",
+    "portal-core/THIRD-PARTY-NOTICES.txt": "23c19ba0e6b6a4a2778533868e544a9db0df5126d64889af9ea7a7b05c85b99a",
+    "_headers": "c23b74052c7c1925300f3b4fdf59cc3fb76c6954cc98fc2599e0d2b64ea76727"
+  }
+}

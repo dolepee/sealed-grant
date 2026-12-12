@@ -1,0 +1,144 @@
+import {review,swapped,cases} from './independent.js'
+const $=id=>document.getElementById(id), out=$('result')
+const money=n=>String(BigInt(n)/1000000n)+'.'+String(BigInt(n)%1000000n).padStart(6,'0').replace(/0{1,4}$/,'')
+const stamp=n=>new Date(n*1000).toISOString().replace('T',' ').replace('.000Z',' UTC')
+const explorer='https://explorer.testnet.arc.io/'
+function add(tag,text,parent=out,cl=''){
+ const element=document.createElement(tag)
+ element.textContent=text; element.className=cl;parent.append(element);return element
+}
+function link(parent,label,url){
+ const a=add('a',label,parent);a.href=url;a.rel='noreferrer';a.target='_blank'
+}
+function button(parent,label,fn,cl){
+ const b=add('button',label,parent,cl)
+ b.onclick=fn;return b
+}
+function fallback(input,block){
+ add('p','No wallet action was taken. If this browser blocks direct reads, use the same verifier from this version of the source with Node 26:')
+ if(/^0x([0-9a-f]{40}|[0-9a-f]{64})$/i.test(input))add('code','node check-round.mjs '+input+(block?' '+block:''))
+}
+function slot(card,k,r){
+ const {s,files}=r, f=files[k],v=s.entries[k]
+ add('small','SUPPLIER '+k,card)
+ const recorded=BigInt(v.opened)>0n
+ const amount=recorded?v.opened:f.bid?.amount
+ add('h3',amount?money(amount)+' test USDC':'No recorded price',card)
+ const state={
+  verified:recorded?'Walrus quote matches the price opened on Arc.':'Recovered from Walrus. Not yet opened on Arc at this block.',
+  hash:'Encrypted file matches the registered hash. No opening recorded.',
+  rejected:'The quote failed its checks. Do not rely on this file.',
+  absent:'No quote was registered at this block.',
+  unavailable:'Could not verify this quote through '+f.source+'. This does not prove it was missing.'
+ }
+ add('p',state[f.state],card)
+}
+function render(r,input,block){
+ const {s,plan,payout,files,finish,historical,complete}=r
+ out.replaceChildren()
+ const ok=complete&&(!s.done||payout)
+ out.className=ok?'':'warn'
+ add('p',(historical?'HISTORICAL SIMULATION':s.done?'CLOSED ROUND':'OPEN ROUND')+'  /  ARC BLOCK '+s.block.toLocaleString('en-US'),out,'tag')
+ const kind=plan.kind
+ const title= !complete&&kind!=='WAIT_BEACON'?'Quote evidence incomplete.':
+ s.done&&!payout?'Payment not verified':
+ kind==='RECOVER'?'The missing quote can be recovered.':
+ kind==='WAIT_BEACON'?'Wait for the scheduled opening.':
+ kind==='REFUND'?(payout?'The buyer got the full advance back.':'A refund is eligible.') :
+ kind==='AWARD'?('Supplier '+plan.winner+(payout?' received the advance.':' qualifies for the advance.')):'No decision yet.'
+ add('h2',title)
+ if(s.done&&!payout)add('p','The round closed. Paste its settlement transaction hash to check who was paid.')
+ if(payout){
+  const message=kind==='AWARD'?'Arc paid '+money(plan.paid)+' test USDC to '+plan.winner+' and returned '+money(plan.returned)+' to the buyer.':
+   'Arc returned '+money(plan.returned)+' test USDC to the buyer. Neither supplier was paid.'
+  add('p',message+' The payment receipt and transfer amounts match the contract rules.')
+  if(kind==='REFUND')add('p','Both prices were required on Arc by the deadline. A file can remain available on Walrus without a timely opening on Arc.')
+  if(r.trace){
+   add('p','A fourth address opened both quotes and settled the purchase. The opening calls match the quotes recovered from Walrus, byte for byte.',out,'witness')
+  }
+  if(kind==='AWARD'&&complete)add('p',s.entries.A.opened===s.entries.B.opened?'The prices tied. The published rule gives A priority.':'Both opened prices match the registered quotes. The lower price won.')
+ }
+ if(!s.done){
+  const when=historical?'At this block':'As of this block'
+  if(kind==='RECOVER')add('p',when+', the public beacon unlocked the registered offer for '+plan.missing.join(' and ')+'. Arc accepted a simulated opening without the buyer’s key. Settlement alone was refused.')
+  else if(kind==='WAIT_BEACON')add('p','The opening window had not started at this block. Do not request a payment.')
+  else if(kind==='AWARD'||kind==='REFUND')add('p',when+', the contract allowed settlement in simulation. '+money(plan.paid)+' to suppliers, '+money(plan.returned)+' back to the buyer in test USDC. No money moved in this check.')
+  else add('p','No payout is eligible at this block. Do not confuse a failed read with an expired offer.')
+  if(kind==='RECOVER')add('p',historical?'A was cheaper. This replay did not submit anything. Did someone open A in time?':'Anyone may submit a verified opening before expiry. Recheck the latest block first. This page does not sign or send.')
+ }
+ if(!complete&&kind!=='WAIT_BEACON')add('p','The contract record and file evidence are separate. Do not treat the full comparison as verified.')
+ if(kind==='RECOVER'&&historical)add('small','Eight minute window · Time left at this block: '+Math.floor((s.expiry-s.now)/60)+'m '+((s.expiry-s.now)%60)+'s. No new transaction.')
+ const grid=add('div','',out,'grid')
+ for(const k of ['A','B'])slot(add('article','',grid),k,r)
+ const actions=add('div','',out,'next')
+ if(historical)button(actions,'Check what actually happened',()=>run(s.contract===cases.award.contract?'award':'refund'),'primary')
+ else if(s.contract===cases.award.contract)button(actions,'Compare the refund',()=>run('refund'),'primary')
+ else button(actions,'Compare the award',()=>run('award'),'primary')
+ if(complete&&files.A.packet&&files.B.packet){
+  const feedback=add('p','')
+  button(actions,'Try passing B’s quote off as A’s',async e=>{
+   const b=e.currentTarget;b.disabled=true;feedback.textContent='Testing a local copy with B’s genuine file and matching hash…'
+   try{feedback.textContent=await swapped(files)?'Rejected. The genuine file and hash belong to B, not A. A’s registration still binds it to its own offer. No record was changed.':'Unexpected result. Do not rely on this comparison.'}
+   catch{feedback.textContent='Could not run the substitution test. A failed read is not a rejection.'}
+   finally{b.disabled=false}
+  })
+ }
+ const d=add('details','')
+ add('summary','Inspect the evidence',d)
+ add('p','Block time: '+stamp(s.now)+' · Opening: '+stamp(s.opens)+' · Expiry: '+stamp(s.expiry),d)
+ add('p','Escrow remaining: '+money(s.escrowBalance)+' test USDC. '+(finish===null?'':'Settlement simulation: '+(finish?'permitted.':'refused.')),d)
+ link(d,'Round contract',explorer+'address/'+s.contract)
+ add('code',s.contract,add('p','',d))
+ add('code','Scope: '+s.scope,add('p','',d))
+ if(r.trace){
+  add('p','This address differs from the buyer and both suppliers. It does not prove separate human ownership or how the caller got the data.',d)
+  add('code',r.trace.caller,d)
+  for(const [i,tx] of r.trace.chain.entries())link(add('p','',d),['B opened','A opened','Settlement'][i]+' · '+stamp(tx.time),explorer+'tx/'+tx.hash)
+ }
+ if(payout&&!r.trace)link(add('p','',d),'Arc settlement · block '+payout.block,payout.explorer)
+ add('p','Quicknet round: '+s.round,d)
+ for(const k of ['A','B']){
+  if(!files[k].id)continue
+  link(add('p','',d),'Supplier '+k+' · encrypted Walrus file','https://aggregator.walrus-testnet.walrus.space/v1/blobs/'+files[k].id)
+  add('code','Supplier: '+s[k]+' · Registered SHA256: '+s.entries[k].ciphertextSha256,d)
+ }
+ if(!complete&&kind!=='WAIT_BEACON')fallback(input,block)
+ if(payout){
+  const copy=button(actions,'Copy check link',async()=>{
+   const url=new URL(location.href);url.hash=payout.hash
+   try{await navigator.clipboard.writeText(url.href);copy.textContent='Link copied'}
+   catch{add('code',url.href);copy.disabled=true}
+  })
+ }
+}
+let busy=false
+async function run(id){
+ if(busy)return
+ busy=true
+ const block=id==='recover'?cases.award.checkpoint:undefined
+ const input=block?cases.award.contract:Object.hasOwn(cases,id)?cases[id].hash:id
+ const buttons=document.querySelectorAll('#choices button')
+ for(const b of buttons){b.disabled=true;b.setAttribute('aria-pressed',String(b.id===id))}
+ out.hidden=false;out.className='';out.replaceChildren();out.focus({preventScroll:true})
+ const loading=add('p','Connecting to public sources…')
+ out.scrollIntoView({block:'start'})
+ try{
+  if(!globalThis.SealedGrantPortalCore?.openBid)throw Error('BUNDLE_MISSING')
+  const r=await review(input,{block,progress:message=>{loading.textContent=message}})
+  render(r,input,block)
+ }catch(e){
+  out.className='warn';out.replaceChildren()
+  add('h2','Not verified.')
+  add('p',e.message==='READ_LIMIT'?'The public Arc endpoint is busy. Wait a minute before checking again. No payment conclusion was drawn.':e.message==='BUNDLE_MISSING'?'The local verification bundle is missing. Serve the full extracted source including portal-core/portal-core.js.':e.message==='INPUT'?'Enter a Round v2 address or settlement transaction hash.':block?'The historical Arc state or simulation could not be confirmed. No result was inferred.':'Could not verify this round and payment on Arc testnet. Check the identifier, network and receipt.')
+  fallback(input,block)
+ }finally{
+  busy=false;for(const b of buttons)b.disabled=false
+  out.scrollIntoView({block:'start'})
+ }
+}
+for(const id of ['award','refund','recover'])$(id).onclick=()=>run(id)
+$('lookup').onsubmit=e=>{e.preventDefault();run($('input').value.trim())}
+const start=location.hash.slice(1)
+if(['award','refund','recover'].includes(start))run(start)
+else if(/^0x[0-9a-f]{64}$/i.test(start)){$('own').open=true;$('input').value=start;run(start)}
+

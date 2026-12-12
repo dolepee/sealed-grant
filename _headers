@@ -1,0 +1,5 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.drand.sh https://rpc.testnet.arc.io https://aggregator.walrus-testnet.walrus.space; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
