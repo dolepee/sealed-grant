@@ -233,8 +233,22 @@ async function runReplay(provider='arc'){
   live.replaceChildren()
   add('b','Live check not verified.',live)
   const transport=transportIssue(e)
-  const why=e.message==='READ_LIMIT'?label+' is busy. Wait a minute before trying it again.':transport?'The public network read did not finish.':'The evidence or simulation could not be confirmed.'
-  add('p',why+' The recorded example and receipt links remain available. No new result was inferred.',live)
+  const reason={
+   READ_LIMIT:label+' limited this request.',
+   ARC_HISTORY:label+' could not supply the historical block or state.',
+   ARC_BATCH_UNAVAILABLE:label+' did not return a complete, valid set of contract reads.',
+   ARC_UNAVAILABLE:label+' did not return a valid RPC response.',
+   WRONG_CHAIN:'This was not Arc testnet.',
+   UNSUPPORTED_ROUND:'The Round contract could not be matched to the supported version.',
+   SOURCE_WALRUS:'A registered file could not be retrieved from Walrus.',
+   SOURCE_BEACON:'The beacon or sealed offer could not be verified.',
+   INVALID_FILE:'A file did not match the registration. Do not rely on it.',
+   CALL_REVERTED:'A required simulated action reverted.',
+   EXPECTED_REFUSAL:'A control that should have failed did not revert.'
+  }
+  const why=reason[e.message]||(transport?label+' did not finish the read.':'The evidence or simulation could not be confirmed.')
+  add('p',why+' The recorded example is still visible. No new result was inferred.',live)
+  add('small','Stopped at: '+message.textContent,live)
   if(transport&&provider==='arc'){
    button(live,'Restart with dRPC',()=>runReplay('drpc'),'primary')
    add('p','This sends the same public Arc queries to dRPC instead. Every check starts again.',live)

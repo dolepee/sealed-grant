@@ -34,6 +34,20 @@ async function fetchData(url,opts,cap) {
  if(n>cap){await reader.cancel();throw Error('RESPONSE_TOO_LARGE')}chunks.push(value)}
  return new Uint8Array(await new Blob(chunks).arrayBuffer())
 }
+// An HTTP 200 can still be a provider refusal. Only explicit, well formed
+// availability errors qualify. Never use an alternate to overrule evidence.
+function refusal(x,method){
+ if(x.result===null&&!('error' in x)&&['eth_getBlockByNumber','eth_getTransactionReceipt'].includes(method))return 'ARC_HISTORY'
+ const e=x.error
+ if(!e||!Number.isInteger(e.code)||typeof e.message!=='string'||'result' in x)return ''
+ const m=e.message
+ if(/revert|invalid opcode|out of gas|insufficient funds/i.test(m)||e.code===3)return ''
+ if([429,-32005].includes(e.code)||/rate.?limit|too many requests|request limit|batch (size )?limit|batch too large|too many (items|calls) in batch/i.test(m))return 'READ_LIMIT'
+ if(/missing trie node|historical (state|data) (is )?(not available|unavailable)|state (is )?(not available|unavailable)|header not found|pruned (state|history)|archive (data|state) (is )?(not available|unavailable)|block not found/i.test(m))return 'ARC_HISTORY'
+ if(/timed? out|timeout|temporarily unavailable|no healthy upstream|service unavailable|server busy|gateway unavailable/i.test(m))return 'READ_TEMPORARY'
+ return ''
+}
+
 // Coalesce simultaneous getter calls only. Responses are bound by RPC id,
 // never by the order returned. A missing or duplicated answer fails the check.
 export function arcReader(provider='arc'){
@@ -42,21 +56,30 @@ export function arcReader(provider='arc'){
 let queued=[]
 async function flush(){
  const items=queued;queued=[]
- const limit=provider==='drpc'?10:12
+ const limit=10
  for(let i=0;i<items.length;i+=limit)await chunk(items.slice(i,i+limit))
 }
 async function chunk(items){
  try{
   const messages=items.map(({params},i)=>({jsonrpc:'2.0',method:'eth_call',params,id:i+1}))
-  const b=await data(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(messages)},1500000)
+  const b=await fetchData(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(messages)},1500000)
   const results=JSON.parse(new TextDecoder().decode(b))
+  if(results?.jsonrpc==='2.0'&&results.id===null){
+   const issue=refusal(results,'batch')
+   if(issue)throw Error(issue)
+  }
   requireOk(Array.isArray(results)&&results.length===items.length,'ARC_BATCH_UNAVAILABLE')
   const byId=new Map(results.map(x=>[x.id,x]))
+  let unavailable=''
   const values=messages.map(m=>{
    const x=byId.get(m.id)
-   requireOk(x?.jsonrpc==='2.0'&&!x.error&&typeof x.result==='string','ARC_BATCH_UNAVAILABLE')
+   requireOk(x?.jsonrpc==='2.0','ARC_BATCH_UNAVAILABLE')
+   const issue=refusal(x,'eth_call')
+   if(issue)unavailable=issue
+   else requireOk(!('error' in x)&&typeof x.result==='string'&&/^0x[0-9a-f]+$/i.test(x.result),'ARC_BATCH_UNAVAILABLE')
    return x.result
   })
+  if(unavailable)throw Error(unavailable)
   items.forEach((item,i)=>item.resolve(values[i]))
  }catch(e){for(const item of items)item.reject(e)}
 }
@@ -68,10 +91,12 @@ return async function read(method,params) {
    queued.push({params,resolve,reject})
   })
  }
- const b=await data(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})},1500000)
+ const b=await fetchData(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})},1500000)
  const x=JSON.parse(new TextDecoder().decode(b))
  requireOk(x?.jsonrpc==='2.0'&&x.id===1&&!(x.error&&x.result!=null),'ARC_UNAVAILABLE')
- if(x.error&&method==='eth_call'&&/execution reverted/i.test(x.error.message))throw Error('CALL_REVERTED')
+ if(x.error&&method==='eth_call'&&!('result' in x)&&/^execution reverted(?::|$)/i.test(x.error.message))throw Error('CALL_REVERTED')
+ const issue=refusal(x,method)
+ if(issue)throw Error(issue)
  requireOk(x.id===1&&!x.error&&x.result!=null,'ARC_UNAVAILABLE')
  return x.result
 }
@@ -79,7 +104,7 @@ return async function read(method,params) {
 export const rpc=arcReader()
 // Only transport failures may offer a new, independent provider check.
 export function transportIssue(e){
- return ['TimeoutError','AbortError'].includes(e?.name)||/^(READ_LIMIT|READ_TEMPORARY|READ_UNAVAILABLE|Failed to fetch|fetch failed|Load failed|NetworkError.*)$/.test(e?.message)
+ return ['TimeoutError','AbortError'].includes(e?.name)||/^(ARC_HISTORY|READ_LIMIT|READ_TEMPORARY|READ_UNAVAILABLE|Failed to fetch|fetch failed|Load failed|NetworkError.*)$/.test(e?.message)
 }
 // Public Round v2 bytecode mask from storage/receipt-core.mjs; every occurrence of each immutable must match.
 const template={"bytes":3746,"sha":"f12412bc89176dd55cacdfee78cf07aed735e559d05adf26313e504934eb792a","offsets":[[906,2073,2565,2921,3087],[526,1846,1989,2487,3126],[867,1542,2285,2815],[320,1592,2340,2777],[423,1480,1902],[604,1155,2191],[692,1208,2398],[565,1037],[487,999],[731,1304,2035,2527,2684,3039,3163]]};

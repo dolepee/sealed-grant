@@ -88,3 +88,38 @@ test('a valid payment alone cannot attest to the opening caller or reconstructed
  assert.equal((await actualCaller(s,files,paid,read)).caller,caller)
  for(mode of ['buyer','altered','late'])await assert.rejects(actualCaller(s,files,paid,read),/CALLERS_NOT_DISTINCT|OPENING_NOT_MATCHED|WRONG_CALL_WINDOW/)
 })
+
+test('HTTP 200 absence, throttling and archive errors are distinct from reverts or contradictory data',async()=>{
+ const {arcReader,transportIssue}=await import('../independent.js')
+ const save=globalThis.fetch
+ const ok={jsonrpc:'2.0',id:1}
+ const error=(message,code=-32000)=>({...ok,error:{code,message}})
+ const bad=error('execution reverted: missing trie node',3)
+ try{
+  for(const [method,reply,expected] of [
+   ['block',{...ok,result:null},'ARC_HISTORY'],
+   ['block',error('rate limit exceeded',-32005),'READ_LIMIT'],
+   ['block',error('gateway timeout'),'READ_TEMPORARY'],
+   ['batch',{...error('batch limit exceeded',-32600),id:null},'READ_LIMIT'],
+   ['batch',[error('missing trie node')],'ARC_HISTORY'],
+   ['batch',[error('historical state unavailable')],'ARC_HISTORY'],
+   ['batch',[error('timeout')],'READ_TEMPORARY'],
+   ['batch',[bad],false],['call',bad,false],['call',{...ok,result:null},false],
+   ['batch',[{...error('timeout'),id:4}],false],
+   ['batch',[{...error('timeout'),result:'0x05'}],false],
+   ['batch',[],false],['block',{...error('timeout'),id:9},false],
+   ['block',error('invalid opcode'),false],['block',error('unknown error'),false]
+  ]){
+   let count=0
+   globalThis.fetch=async()=>{count++;return new Response(JSON.stringify(reply))}
+   const read=arcReader()
+   const fn=()=>method==='block'?read('eth_getBlockByNumber',['0x10',false]):read('eth_call',[{to:cases.refund.contract,data:method==='batch'?'0x11223344':'0xd56b2889'},'0x10'])
+   await assert.rejects(fn(),e=>{
+    assert.equal(transportIssue(e),Boolean(expected))
+    if(expected)assert.equal(e.message,expected)
+    return true
+   })
+   assert.equal(count,1)
+  }
+ }finally{globalThis.fetch=save}
+})

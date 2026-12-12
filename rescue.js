@@ -104,6 +104,10 @@ export async function replay(progress=()=>{},read=rpc,load){
  const c=cases.refund
  const r=await review(c.contract,{block:76583089,progress,read,load})
  const {s,files}=r
+ for(const f of [files.A,files.B]){
+  if(f.state==='unavailable')throw Error(f.source==='Walrus'?'SOURCE_WALRUS':'SOURCE_BEACON')
+  if(f.state==='rejected')throw Error('INVALID_FILE')
+ }
  check(s.expiry-s.now===265&&s.now-s.opens===35&&r.recovery.join(',')==='A,B','WRONG_REPLAY')
  progress('Testing each price alone, then both openings and payment in one call…')
  const [proof,after]=await Promise.all([prove(r,read),pinned(c.contract,c.checkpoint+1,read)])

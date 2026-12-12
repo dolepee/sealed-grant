@@ -131,3 +131,5 @@ code{word-break:break-word}
  #record .verdict p.tag{font-size:10px;letter-spacing:.03em}
  .started .choices button{padding:13px 0;font-size:14px}
 }
+#readStatus small{display:block;margin:8px 0}
+#record .sources{margin:8px 0}

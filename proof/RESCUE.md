@@ -27,3 +27,11 @@ This release verifies only direct Round settlement transaction hashes, not recei
 From the repo root with the portal-core locked dependencies installed, run `node --test tests/rescue.test.mjs` to compare the browser ABI with ethers. `node --experimental-test-module-mocks --test tests/unsigned-live.mjs` tests request construction for both missing and each single missing case with synthetic open states and a real Arc router code read. No minting, wallet or signed transaction is included.
 
 Run `node tests/alternate-browser.cjs` with Chromium and Playwright Core set up as in the edge instructions. This deliberately returns HTTP 429 for the primary RPC, confirms no public reads before clicking, then explicitly chooses dRPC. It uses the actual Walrus and drand endpoints and recomputes the full historical comparison with dRPC. The test neither writes to a network nor accepts a canned result.
+
+### Did either quote arrive late?
+
+No. The December 10 refund round closed registration at 10:37:54 UTC. A registered 959 seconds early and B registered 900 seconds early. The absent step was opening A, not filing it.
+
+From the repository root with the storage dependencies installed (`npm ci --prefix storage --ignore-scripts`), run `node storage/file-check.mjs`. This separate check uses the Arc testnet explorer index, Sui testnet full node and Walrus testnet aggregator. It compares the creation bytecode and roster to the registrations, checks both Morse RecipientFiles and Walrus certifications, and compares the encrypted bytes and time lock headers. Substituting B for A must fail. This trusts those public sources, not an independent consensus proof. No historical RPC, decryption or wallet is needed. It does not establish identity, continuous availability or entitlement to a payment.
+
+The full browser replay is separate. If the Arc archive lacks the needed block or reports a supported temporary service error, you can explicitly restart the entire read with dRPC. A contradiction or unexpected contract revert is not permission to change providers. If the reads fail, the dated record remains visible and is not a new verification.
