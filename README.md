@@ -6,6 +6,8 @@ A buyer requests the same work from two qualified suppliers and puts the maximum
 
 ## See the cheaper quote change the outcome
 
+Check the [hosted release manifest](https://sealed-grant-portal.qdworld001.workers.dev/release.json) for `review.html`. If it is missing, the preview still serves the earlier receipt checks only.
+
 For local use, run `python3 -m http.server 8791 --bind 127.0.0.1` and visit http://127.0.0.1:8791/. Stop the server with Ctrl+C. No wallet, app API or contracts installation is needed for the top review controls.
 
 1. **Recover the missing quote.** A buyer locked 0.10 test USDC for an accessibility review. At Arc block 76648729, B’s 0.10 was the only recorded opening. The buyer could not pay B by default. In a read only replay, the browser retrieves both Morse files from Walrus, opens them with Quicknet and simulates A’s missing 0.08 opening. It succeeds with 7 minutes 37 seconds remaining in the actual eight minute window. Nothing is broadcast.
@@ -32,7 +34,7 @@ See [the reproduction guide](INDEPENDENT-REVIEW.md) for source checks, limitatio
 
 
 
-[Open the public testnet preview](https://sealed-grant-portal.qdworld001.workers.dev/) to verify the award and refund rounds without an account or wallet. Select **Inspect the original award record** or **Inspect the original refund record**, then **Check receipt A** or **Check receipt B** to compare the Morse file with its Arc registration. The hosted preview is read only; new encrypted uploads require an operator running the local service.
+[Open the public testnet preview](https://sealed-grant-portal.qdworld001.workers.dev/) to verify the award and refund rounds without an account or wallet. Open the original award or refund record, then **Check receipt A** or **Check receipt B** to compare the Morse file with its Arc registration. The hosted preview is read only; new encrypted uploads require an operator running the local service.
 
 A buyer sets one scope, prequalifies two suppliers, and escrows the maximum advance on Arc testnet. Suppliers submit prices sealed until a public drand round. When both offers open correctly, the lower bid receives the advance and the buyer gets the balance. If a bid is missing or cannot open, the remaining bidder cannot win by default; after expiry the buyer can recover the escrow.
 
