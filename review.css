@@ -38,3 +38,73 @@ code{font:13px/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
 
 .witness{padding:10px 14px;background:#eef2e9;border-left:3px solid #154f3e}
 header img[src="logo.svg"]{width:1.18em;height:1.18em;vertical-align:-.23em;margin-right:.16em}
+
+body{background:#f8f6ef;color:#112f28}
+header,main{width:min(920px,92%)}
+header{padding:17px 0}
+.skip:not(:focus),.sr-only,.running-title{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.choices{gap:0;border-bottom:1px solid #a7b6a8}
+.choices button{border:0;border-radius:0;border-bottom:3px solid transparent;background:none;padding:14px 10px;color:#385148;text-align:center;opacity:1}
+.choices button[aria-pressed=true],.choices button:enabled:hover{background:#e5ebdf;border-color:#205941;color:#0e422f}
+.choices button:focus-visible{z-index:1}
+.choices button span{margin-top:1px}
+.started .choices button{padding:13px 5px 11px}
+.started .choices button span{display:none}
+#result{border:0;border-radius:9px;overflow:visible;background:#fffef8;box-shadow:0 0 0 1px #c7d0c2;margin:22px 0;padding:0 30px 12px}
+#result .verdict{margin:0 -30px 0;padding:26px 30px;background:#113e34;color:#fffcf0;border-radius:9px 9px 0 0}
+.verdict h2{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.035em}
+.verdict .tag{margin:0 0 9px;color:#f1ce8b;letter-spacing:.07em;font-size:11px}
+.verdict p{margin:12px 0 0;color:#eff5e9;max-width:none}
+.flows,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.flows{margin-top:18px;padding-top:16px;border-top:1px solid #547369}
+.flows small{display:block;color:#deebdf;letter-spacing:0;font:500 14px/1.5 system-ui,sans-serif}
+.flows strong{font:normal 36px/1.28 Georgia,serif;color:#ffda98}
+.flows span,article h3 span{letter-spacing:0;margin-left:.14em;font:500 14px/1.25 system-ui,sans-serif;white-space:nowrap}
+.grid{margin:0;padding:18px 0;border-bottom:1px solid #cbd5c9}
+.grid article{border-radius:0;background:transparent;padding:0}
+.grid h3{font-size:30px;margin:4px 0 7px;letter-spacing:-.035em}
+.grid article p{margin:0;font-size:14px;line-height:1.4;color:#39574b}
+.grid article.found h3,.grid article.found small{color:#945513}
+#result>p:not(:empty){max-width:none;font-size:16px;margin:15px 0 0}
+#result .witness{padding:0;background:none;border:0}
+.next{padding:17px 0 4px;gap:6px 14px;align-items:center}
+.next button,.next a,#result button{font-size:14px;border-radius:5px}
+.next button:not(.primary){background:transparent;box-shadow:none;border:0;border-radius:0;text-decoration:underline;text-underline-offset:4px;color:#185040;padding-inline:0}
+.next button:not(.primary):hover{color:#0d291e}
+.next button.primary:after{content:' →'}
+.next a{padding-block:10px}
+#result .feedback:empty{margin:0}
+.feedback:not(:empty){background:#e7eddf;padding:13px;border-left:3px solid #16513d}
+#result.warn{padding-top:24px;box-shadow:0 0 0 1px #b36631}
+#result.warn .verdict{background:#633918;margin-top:-24px}
+#result .caution{color:#763907}
+#result.pending{min-height:290px}
+progress{display:block;width:100%;height:7px;accent-color:#26664d;margin:26px 0 16px}
+#result .hint{color:#43584d;padding-bottom:12px}
+details,#limits{margin:0;border-top:1px solid #c2cfc3;padding:0}
+#limits{margin-bottom:60px}
+#result details{margin-top:14px}
+summary{padding:14px 0}
+code{word-break:break-word}
+@media(max-width:660px){
+ header{padding:15px 0}
+ .choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .choices button,.started .choices button{font-size:15px;padding:13px 4px}
+ .choices button span{display:none}
+ .flows,.grid{gap:14px}
+ .flows strong{font-size:29px}
+ .flows small{font-size:12px}
+ .flows span,.grid h3 span{font-size:12px}
+ #result{margin:16px 0;padding:0 16px 8px}
+ #result .verdict{margin:0 -16px;padding:19px 16px}
+ .verdict .tag{font-size:10px;letter-spacing:.025em}
+ .verdict p,#result>p:not(:empty){font-size:15px;line-height:1.42}
+ .grid{padding:14px 0}
+ .grid article h3{font-size:25px}
+ .grid article p{font-size:13px}
+ .next{padding-top:14px;gap:4px 14px}
+ .next button.primary{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:46px}
+ .next button:not(.primary){min-height:44px}
+ #result details{margin-top:6px}
+}
+@media(max-width:365px){.flows span,.grid h3 span{display:block;margin-top:2px}}

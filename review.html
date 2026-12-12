@@ -1,28 +1,43 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer"><title>Sealed Grant | Open the sealed offers</title><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="review.css"><script src="portal-core/portal-core.js" defer></script><script type="module" src="review.js"></script></head>
+<meta name="referrer" content="no-referrer"><title>Sealed Grant | Check the purchase</title><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="stylesheet" href="review.css"><script src="portal-core/portal-core.js" defer></script><script type="module" src="review.js"></script>
+<meta name="description" content="Recover a missing quote, verify a testnet advance and compare a separate refund directly in your browser.">
+<link rel="canonical" href="https://sealedgrant.dolepee.com/review.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sealedgrant.dolepee.com/review.html">
+<meta property="og:title" content="Sealed Grant | Check the purchase">
+<meta property="og:description" content="Recover a missing quote, verify a testnet advance and compare a separate refund directly in your browser.">
+<meta property="og:image" content="https://sealedgrant.dolepee.com/purchase.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sealed Grant. Supplier A’s quote remains sealed beside Supplier B’s opened price of 0.10 test USDC.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sealedgrant.dolepee.com/purchase.png">
+</head>
 <body>
+<a class="skip" href="#choices">Skip to checks</a>
 <header><a href="./"><img src="logo.svg" alt="" width="28" height="28"> Sealed Grant</a><span class="tag">ARC TESTNET</span></header>
 <main>
 <section class="intro">
-<p class="tag">SUPPLIER REVIEW &nbsp; / &nbsp; NO WALLET</p>
-<h1>What if one quote never opens?</h1>
-<p>Suppliers submit a sealed price for the same work. After a public time signal, anyone can open the registered quotes before expiry. Neither the buyer nor the original website has to release a key.</p>
+<p class="tag">SEALED PROCUREMENT &nbsp; / &nbsp; NO WALLET</p>
+<h1>Check the purchase</h1>
+<p>Replay the missing quote, verify the award, or compare a separate purchase that ended in a refund.</p>
 </section>
 <section id="choices">
-<p class="tag">10 DEC 2026 &nbsp; / &nbsp; TWO RECORDED TEST ROUNDS</p>
+<h1 class="running-title" hidden>Check the purchase</h1>
 <div class="choices">
-<button id="recover"><b>Find the missing quote</b><span>A registered in time. Can its price still count?</span></button>
-<button id="award"><b>Verify the award</b><span>Who opened the offers and who was paid?</span></button>
-<button id="refund"><b>Verify the refund</b><span>Check why neither supplier won.</span></button>
+<button id="recover"><b>Recover</b><span>Simulate A’s opening</span></button>
+<button id="award"><b>Award</b><span>Check the payment</span></button>
+<button id="refund"><b>Refund</b><span>Compare another round</span></button>
 </div>
+<section id="result" hidden tabindex="-1" aria-live="polite"></section>
 <details id="own"><summary>Check another round or settlement</summary>
 <form id="lookup"><label for="input">Public Arc testnet Round v2 address or settlement transaction hash</label>
 <div class="lookup"><input id="input" required maxlength="66" spellcheck="false" autocomplete="off" placeholder="0x…" pattern="0x([a-fA-F0-9]{40}|[a-fA-F0-9]{64})"><button>Check record</button></div>
 <small>Use a public identifier from a trusted source, never a key. To verify transfers, use the settlement transaction. Only public data is checked.</small></form></details>
 </section>
-<section id="result" hidden tabindex="-1" aria-live="polite"></section>
+
 <details id="limits"><summary>How this check works</summary>
 <p>This browser reads the Round v2 bytecode, roster, commitments and opening state at a pinned block on Arc testnet. It fetches the encrypted Morse files from Walrus and compares their SHA256 fingerprints. For an eligible quote, Quicknet’s public beacon unlocks the price. The browser checks the supplier, payee, round and commitment. It does not open an unrecorded quote after expiry.</p>
 <p>Both prices must be recorded on Arc before expiry. The lower price wins, with A first on ties. When both qualify, expiry does not cancel the award. Otherwise the buyer can recover the budget after expiry. Anyone can call the contract. This page only reads and simulates.</p>
