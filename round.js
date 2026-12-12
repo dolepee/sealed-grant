@@ -10,6 +10,19 @@ let draft=null,rev=0,gv=0;
 $('plan').addEventListener('input',()=>{rev++;draft=null;$('output').hidden=true;$('buyerStatus').textContent='';});
 $('check').addEventListener('input',()=>{gv++;$('guestOut').hidden=true;$('guestStatus').textContent='';});
 const localUTC=s=>s.length===16?s+':00Z':s+'Z';
+$('sixhours').onclick=()=>{
+ try{
+  const req=date(localUTC($('open').value))
+  need(req>=1692803367,'Choose an opening time after Quicknet started.')
+  const release=1692803367+3*Math.ceil((req-1692803367)/3)
+  const next=iso(release+21600)
+  need(next.length===20,'Select a valid opening year.')
+  $('exp').value=next.slice(0,-1)
+  $('exp').dispatchEvent(new Event('input',{bubbles:true}))
+  $('spanNote').textContent='Draft only. Six hours from the rounded beacon time. If a price never opens, a refund must wait until '+next+'.'
+ }catch{$('spanNote').textContent='Enter a valid earliest opening time first.'}
+}
+for(const key of ['open','exp'])$(key).addEventListener('input',()=>{$('spanNote').textContent='Check both times before saving. A longer window also delays the refund.'})
 $('plan').onsubmit=async e=>{e.preventDefault();let ticket=++rev;draft=null;$('output').hidden=true;
 try{need(/^(0|[1-9][0-9]{0,15})$/.test($('nonce').value),'Enter the sponsor’s confirmed nonce as a whole number.');let c={chainId:5042002,sponsor:$('sponsor').value,sponsorNonce:Number($('nonce').value),bidderA:$('a').value,bidderB:$('b').value,scopeText:$('scope').value,escrowTestUSDC:$('budget').value,maxTotalTestUSDC:$('total').value,maxGasPriceGwei:$('gas').value,commitCutoffUTC:localUTC($('cut').value),revealAfterUTC:localUTC($('open').value),refundAfterUTC:localUTC($('exp').value)};let t=validate(c,true),bytes=enc.encode(JSON.stringify(c,null,2)+'\n'),fingerprint=await sha(bytes);if(ticket!==rev)return;draft={bytes,terms:enc.encode(c.scopeText)};$('fingerprint').value=fingerprint;$('calendar').textContent='Quicknet round '+t.round+' opens at '+iso(t.opens)+'. Registration cutoff '+c.commitCutoffUTC+'.';$('output').hidden=false;$('buyerStatus').className='';$('buyerStatus').textContent='Local files ready. No funds moved.';}catch(e){error('buyerStatus',e)}};
 $('configDownload').onclick=()=>{if(draft)save('round.json',draft.bytes)};$('termsDownload').onclick=()=>{if(draft)save('buyer-terms.txt',draft.terms)};

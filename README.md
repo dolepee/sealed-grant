@@ -1,6 +1,38 @@
-# Sealed Grant
+# Sealed Grant | Two suppliers, one sealed purchase
 
-[Open the public testnet preview](https://sealed-grant-portal.qdworld001.workers.dev/) to verify the award and refund rounds without an account or wallet. Open either outcome and select **Check receipt A** or **Check receipt B** to compare the Morse file with its Arc registration. The hosted preview is read only; new encrypted uploads require an operator running the local service.
+A buyer requests the same work from two qualified suppliers and puts the maximum advance in escrow. A single visible price cannot win. After the scheduled public beacon, **anyone can retrieve a valid registered quote from Walrus and open it on Arc before expiry**. Neither the buyer nor the service operator holds a private release key. If nobody completes both openings in time, the buyer can recover the advance instead. Recovery needs available files, a published beacon and a timely transaction. It is not automatic.
+
+**[Open the read only testnet preview](https://sealed-grant-portal.qdworld001.workers.dev/)**. The examples are synthetic procurement rounds from December 10, 2026. No new purchase is claimed. Source base: [3bed0b2](https://github.com/dolepee/sealed-grant/tree/3bed0b2b3851c88f6d4e685bab561322a765f709).
+
+## See the cheaper quote change the outcome
+
+For local use, run `python3 -m http.server 8791 --bind 127.0.0.1` and visit http://127.0.0.1:8791/. Stop the server with Ctrl+C. No wallet, app API or contracts installation is needed for the top review controls.
+
+1. **Recover the missing quote.** A buyer locked 0.10 test USDC for an accessibility review. At Arc block 76648729, B’s 0.10 was the only recorded opening. The buyer could not pay B by default. In a read only replay, the browser retrieves both Morse files from Walrus, opens them with Quicknet and simulates A’s missing 0.08 opening. It succeeds with 7 minutes 37 seconds remaining in the actual eight minute window. Nothing is broadcast.
+2. **Check what actually happened.** [B opened first](https://explorer.testnet.arc.io/tx/0xf275845d8d82aad77b7085f9ad75ebac7258fa544a224b96c98e9c122d75220c), then [A opened](https://explorer.testnet.arc.io/tx/0xc4d32c274f3c0fac7b852a85e7e18359f59d498d0aa894edcf7032abcb6a981d), then [Arc paid A 0.08 and returned 0.02 to the buyer](https://explorer.testnet.arc.io/tx/0xfa1056d718df3953a35027272e2963e75f10b1cc4f4be40c9dbda5b5a9e2b67f). The verifier compares the full opening arguments with the recovered quotes and checks that one address other than the buyer or suppliers sent all three successful calls. This does not prove different human owners, deliberate withholding in this award, or the original caller’s source for the data.
+3. **Compare the refund.** In the [separate December 10 partial opening](proof/BROWSER-PARTIAL-REFUND.md), both suppliers registered but A’s opening was deliberately withheld. B was not paid. The [refund](https://explorer.testnet.arc.io/tx/0x72142f80da2f97f78b78c0640f6a3ad44208cb5d2f28d98f1a782e6888f60ebf) returned 0.10 after expiry. This is not the [empty registration control on December 9](https://explorer.testnet.arc.io/tx/0xdc8d17052f6e1903f1e377506d6b838132d2371bd96fc9f2a9deae46130d6929). [Which test proves what](proof/UNOPENED-LOWER.md).
+
+The clock matters. An opening at expiry is too late. If both offers already opened in time, settlement still awards the lower price even after expiry. A longer window gives someone time to intervene but postpones a refund. A six hour window is an optional planning choice, not a completed run.
+
+## Independent reproduction
+
+With Node 26 in this source folder, no dependency install is needed for these checks:
+
+```sh
+node check-round.mjs award 76648729
+node check-round.mjs award
+node check-round.mjs refund
+```
+
+See [the reproduction guide](INDEPENDENT-REVIEW.md) for source checks, limitations and test commands. This is an advance, not payment for completed work. Public network access is required. The original receipt checks remain available below the recovery workflow.
+
+
+## Original receipts and background
+
+
+
+
+[Open the public testnet preview](https://sealed-grant-portal.qdworld001.workers.dev/) to verify the award and refund rounds without an account or wallet. Select **Inspect the original award record** or **Inspect the original refund record**, then **Check receipt A** or **Check receipt B** to compare the Morse file with its Arc registration. The hosted preview is read only; new encrypted uploads require an operator running the local service.
 
 A buyer sets one scope, prequalifies two suppliers, and escrows the maximum advance on Arc testnet. Suppliers submit prices sealed until a public drand round. When both offers open correctly, the lower bid receives the advance and the buyer gets the balance. If a bid is missing or cannot open, the remaining bidder cannot win by default; after expiry the buyer can recover the escrow.
 
@@ -27,7 +59,7 @@ If you decline the registration wallet prompt or refresh the same tab after a co
 
 ## Try it without a wallet
 
-Open [index.html](index.html) locally for the recorded award and refund. The [practice desk](practice.html) is a simulation and never writes to a chain.
+Use the local HTTP instructions above for this release; a file URL cannot load its browser modules. The [practice desk](practice.html) is a simulation and never writes to a chain.
 
 1. Run `python3 proof/verify_arc.py` for saved receipts and ciphertext checks. This is offline evidence, not a fresh network read.
 2. Run `cd storage && npm ci --ignore-scripts --no-audit --no-fund && node verify.mjs` (Node 22+ and Foundry cast). It starts from the public Arc contract, fetches both ciphertexts through Morse/Walrus testnet, checks their digests and the Quicknet beacon, then reopens both offers without either supplier's key. Allow time for public endpoints. Storage can expire; use the separately labeled saved proof if retrieval fails.
