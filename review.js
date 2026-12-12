@@ -245,6 +245,7 @@ async function runReplay(provider='arc'){
  }
 }
 checkRescue.onclick=()=>runReplay()
+checkRescue.disabled=false
 $('rescue').onclick=preview
 
 async function run(id){
