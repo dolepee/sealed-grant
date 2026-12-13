@@ -4,7 +4,18 @@ export default {async fetch(req,env){
  const url=new URL(req.url),p=url.pathname,q=url.searchParams;
  const json=(s,v)=>Response.json(v,{status:s,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
  const fail=(s,error)=>json(s,{ok:false,error});
- if(p==='/'){url.pathname='/index.html';return env.ASSETS.fetch(new Request(url,req));} if(!p.startsWith('/api/'))return env.ASSETS.fetch(req);
+ if(p==='/'){
+  // Same asset and connect policy as the submitted review link, without a redirect.
+  url.pathname='/review.html';
+  const page=await env.ASSETS.fetch(new Request(url,req));
+  if(!page.ok||!page.body)return page;
+  const root='https://sealedgrant.dolepee.com/';
+  return new HTMLRewriter()
+   .on('link[rel="canonical"]',{element(el){el.setAttribute('href',root);}})
+   .on('meta[property="og:url"]',{element(el){el.setAttribute('content',root);}})
+   .transform(page);
+ }
+ if(!p.startsWith('/api/'))return env.ASSETS.fetch(req);
  if((req.method==='POST'&&p==='/api/envelope')||p==='/api/upload-challenge')return fail(403,'UPLOAD_DISABLED');
  if(req.method!=='GET')return fail(405,'METHOD_NOT_ALLOWED');
  if(!['/api/round','/api/receipt','/api/envelope'].includes(p))return fail(404,'NOT_FOUND');

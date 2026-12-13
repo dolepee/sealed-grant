@@ -9,7 +9,7 @@ From repo root, install the locked dependencies and prepare the exact site asset
     wrangler deploy --config edge/wrangler.jsonc --dry-run
     wrangler dev --local --config edge/wrangler.jsonc --port 8857
 
-With Playwright Core and Chromium available, open the two user-visible homepage links and verify four live receipts:
+The Worker serves the review at `/` with root canonical metadata. The submitted `/review.html#rescue` link still works. The header opens the original `/index.html` desk. With Playwright Core and Chromium available, check the replay, then open both desk links and verify four live receipts:
 
     PLAYWRIGHT_CORE=/path/to/playwright-core CHROMIUM=/path/to/chrome node edge/check-browser.cjs
 
