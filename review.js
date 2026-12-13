@@ -310,7 +310,14 @@ async function run(id){
 for(const id of ['award','refund','recover'])$(id).onclick=()=>run(id)
 $('lookup').onsubmit=e=>{e.preventDefault();run($('input').value.trim())}
 const start=location.hash.slice(1)
-if(start==='lookup'){record.hidden=true;$('own').open=true;$('input').focus()}
+// The Worker also serves this page at /. Keep bookmarks to the former desk.
+const deskIds='main question rule verify-outcomes compare-title outcome paid buyer sponsor-checksum newround checklist supplier-download supplier-checksum supply scope copy copied digest price clear price-result beacon registration verify timeline storage-checksum checksum'.split(' ')
+if(location.pathname==='/'&&deskIds.includes(start)){
+ const desk=new URL(location.href)
+ desk.pathname='/index.html'
+ location.replace(desk.href)
+}
+else if(start==='lookup'){record.hidden=true;$('own').open=true;$('input').focus()}
 else if(!start||start==='rescue')preview()
 else if(['award','refund','recover'].includes(start))run(start)
 else if(/^0x[0-9a-f]{64}$/i.test(start)){$('own').open=true;$('input').value=start;run(start)}

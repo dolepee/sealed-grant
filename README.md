@@ -2,7 +2,7 @@
 
 A buyer requests the same work from two qualified suppliers and puts the maximum advance in escrow. A single visible price cannot win. After the scheduled public beacon, **anyone can retrieve a valid registered quote from Walrus and open it on Arc before expiry**. Neither the buyer nor the service operator holds a private release key. If nobody completes both openings in time, the buyer can recover the advance instead. Recovery needs available files, a published beacon and a timely transaction. It is not automatic.
 
-**[Try the sealed purchase replay](https://sealedgrant.dolepee.com/)**. The examples are synthetic procurement rounds from December 10, 2026. No new purchase is claimed. Source base: [3bed0b2](https://github.com/dolepee/sealed-grant/tree/3bed0b2b3851c88f6d4e685bab561322a765f709).
+**[Compare the actual refund with the simulated rescue](https://sealedgrant.dolepee.com/)**. The examples are synthetic procurement rounds from December 10, 2026. No new purchase is claimed. Source base: [3bed0b2](https://github.com/dolepee/sealed-grant/tree/3bed0b2b3851c88f6d4e685bab561322a765f709).
 
 ## Start with the missed award
 
@@ -12,9 +12,9 @@ The recorded example and public receipt links load without a chain request. Sele
 
 ## See the cheaper quote change the outcome
 
-For a separate paid purchase, select **Recover the missing quote** in the [browser preview](https://sealedgrant.dolepee.com/). The browser reads Arc, Walrus and drand directly. Check the [release manifest](https://sealedgrant.dolepee.com/release.json) or try the [alternate static replay](https://dolepee.github.io/sealed-grant/). Both previews are read only. The alternate static site is an older fallback without the latest rescue test.
+For the separate paid purchase, select **Opening** in the [replay](https://sealedgrant.dolepee.com/) or **Payment** to check the award. The browser reads Arc, Walrus and drand directly. The [records and tools](https://sealedgrant.dolepee.com/index.html) and [release manifest](https://sealedgrant.dolepee.com/release.json) remain available. The [GitHub Pages preview](https://dolepee.github.io/sealed-grant/) opens with the missing quote in the paid purchase. Use the main site for the refund and rescue comparison.
 
-For local use, run `python3 -m http.server 8791 --bind 127.0.0.1` and visit http://127.0.0.1:8791/. Stop the server with Ctrl+C. No wallet, app API or contracts installation is needed for the top review controls.
+For local use, run `python3 -m http.server 8791 --bind 127.0.0.1` and visit http://127.0.0.1:8791/review.html. Stop the server with Ctrl+C. No wallet, app API or contracts installation is needed for the top review controls.
 
 1. **Recover the missing quote.** A buyer locked 0.10 test USDC for an accessibility review. At Arc block 76648729, B’s 0.10 was the only recorded opening. The buyer could not pay B by default. In a read only replay, the browser retrieves both Morse files from Walrus, opens them with Quicknet and simulates A’s missing 0.08 opening. It succeeds with 7 minutes 37 seconds remaining in the actual eight minute window. Nothing is broadcast.
 2. **Check what actually happened.** [B opened first](https://explorer.testnet.arc.io/tx/0xf275845d8d82aad77b7085f9ad75ebac7258fa544a224b96c98e9c122d75220c), then [A opened](https://explorer.testnet.arc.io/tx/0xc4d32c274f3c0fac7b852a85e7e18359f59d498d0aa894edcf7032abcb6a981d), then [Arc paid A 0.08 and returned 0.02 to the buyer](https://explorer.testnet.arc.io/tx/0xfa1056d718df3953a35027272e2963e75f10b1cc4f4be40c9dbda5b5a9e2b67f). The verifier compares the full opening arguments with the recovered quotes and checks that one address other than the buyer or suppliers sent all three successful calls. This does not prove different human owners, deliberate withholding in this award, or the original caller’s source for the data.
