@@ -26,17 +26,23 @@
 </section>
 <section id="choices">
 <h1 class="running-title" hidden>Check the purchase</h1>
-<div class="choices">
-<button id="rescue"><b>Rescue</b><span>Replay both openings</span></button>
-<button id="recover"><b>Recover</b><span>Simulate A’s opening</span></button>
-<button id="award"><b>Award</b><span>Check the payment</span></button>
-<button id="refund"><b>Refund</b><span>Compare another round</span></button>
+<div class="choices" aria-label="Compare two purchases" role="group">
+<div role="group" aria-labelledby="refcase">
+<span id="refcase">Refunded round</span>
+<button id="rescue">Replay</button>
+<button id="refund">Refund</button>
+</div>
+<div role="group" aria-labelledby="paidcase">
+<span id="paidcase">Awarded round</span>
+<button id="recover">Opening</button>
+<button id="award">Payment</button>
+</div>
 </div>
 <section id="record" aria-labelledby="recordTitle">
 <div class="verdict">
-<p class="tag">RECORDED EXAMPLE · DEC 10 · NOT A FRESH CHECK</p>
-<h2 id="recordTitle">Could one caller have saved this purchase?</h2>
-<p>At block 76,583,089, neither price was open. A past simulation opened both and paid the lower bidder in one call. The actual purchase ended in a refund.</p>
+<p class="tag">DEC 10 · RECORDED · NOT A FRESH CHECK</p>
+<h2 id="recordTitle">The lower quote never opened on Arc.</h2>
+<p>Arc refunded the buyer. With 4m 25s left, a single call could have opened both quotes and paid A. This simulation moved no funds.</p>
 <div class="flows">
 <div><small>Actual refund</small><strong>0.00<span> to A</span></strong><small>0.10 to buyer</small></div>
 <div><small>Historical simulation</small><strong>0.08<span> to A</span></strong><small>0.02 to buyer</small></div>
@@ -45,29 +51,32 @@
 </div>
 <div class="next">
 <button type="button" id="checkRescue" disabled class="primary">Recheck with live public data</button>
-<a href="https://explorer.testnet.arc.io/tx/0x72142f80da2f97f78b78c0640f6a3ad44208cb5d2f28d98f1a782e6888f60ebf" target="_blank" rel="noreferrer">Actual refund receipt ↗</a>
-<a href="https://explorer.testnet.arc.io/tx/0xfa1056d718df3953a35027272e2963e75f10b1cc4f4be40c9dbda5b5a9e2b67f" target="_blank" rel="noreferrer">Separate award receipt ↗</a>
+<div class="receipts"><a href="https://explorer.testnet.arc.io/tx/0x72142f80da2f97f78b78c0640f6a3ad44208cb5d2f28d98f1a782e6888f60ebf" target="_blank" rel="noreferrer">Actual refund receipt ↗</a>
+<a class="other-award" href="https://explorer.testnet.arc.io/tx/0xfa1056d718df3953a35027272e2963e75f10b1cc4f4be40c9dbda5b5a9e2b67f" target="_blank" rel="noreferrer">Separate award receipt ↗</a></div>
 </div>
-<div id="readStatus" role="status" aria-live="polite">Live checks require JavaScript. The record and receipts are available below.</div>
+<div id="readStatus" tabindex="-1" role="status" aria-live="polite">Live checks require JavaScript. The record and receipts are available below.</div>
 <ol class="steps">
-<li><small>4m 25s left</small><div><b>Neither quote could win alone.</b><p>Both suppliers had registered. The same simulation failed with no price, only A, or only B.</p></div></li>
-<li><small>Same block</small><div><b>One caller could open both and settle.</b><p>Morse recorded the files. Walrus served the encrypted quotes. The drand beacon unlocked A’s 0.08 and B’s 0.10. Arc accepted both openings and settlement together in simulation.</p></div></li>
+<li><small>4m 25s left</small><div><b>Neither quote could win alone.</b><p>Settlement failed in simulation with neither price, with A alone and with B alone.</p></div></li>
+<li><small>Block 76,583,089</small><div><b>One caller could open both and settle.</b><p>By this block, the drand beacon had unlocked both quotes from Walrus. A quoted 0.08 and B quoted 0.10. Arc accepted both openings and settlement together in simulation.</p></div></li>
 <li><small>Real outcome</small><div><b>Only B opened in time.</b><p>A simulated attempt to add A after expiry failed. The buyer got the full 0.10 back.</p></div></li>
 </ol>
-<p><b>Both quotes arrived on time.</b> Registration closed at 10:37:54 UTC. A filed 15m 59s early and B filed 15m early. What was missed was the opening of A’s quote, not the filing deadline.</p>
+<section class="register" aria-labelledby="filings">
+<h3 id="filings">Both quotes arrived on time.</h3>
+<p>Recorded filings · Dec 10. Registration closed at 10:37:54 UTC. Only the opening of A’s quote was missed.</p>
 <div class="sources">
-<a href="https://suiscan.xyz/testnet/object/0x02dd2b483141defa25e758de414ae494c4a8a91dd403d74a9a74c8715063bc2d" target="_blank" rel="noreferrer">A’s Morse file ↗</a>
-<a href="https://aggregator.walrus-testnet.walrus.space/v1/blobs/3Rhp_bADtazPzkDKYkRIgqMVEZsietQmfg7zmIfGGlk" target="_blank" rel="noreferrer">A on Walrus ↗</a>
-<a href="https://explorer.testnet.arc.io/tx/0xc7e0e20609e5a4456778b8d9bd9c4bbe68f4b765e2d54a59adb2e1548e4f7090" target="_blank" rel="noreferrer">A registered at 10:21:55 UTC ↗</a>
-</div><div class="sources">
-<a href="https://suiscan.xyz/testnet/object/0xe9b18462d964dfefdb46ea2b36bf17f1dd916febdca1426d329773e99c31a8d6" target="_blank" rel="noreferrer">B’s Morse file ↗</a>
-<a href="https://aggregator.walrus-testnet.walrus.space/v1/blobs/E29xMl15evHUXd1XCHZgQdGLUqJePc0KxCvi-SrEEJw" target="_blank" rel="noreferrer">B on Walrus ↗</a>
-<a href="https://explorer.testnet.arc.io/tx/0xbcfa083adc3798e9504c17f2983ede512b2e144c0e8d005f84272cb313978f01" target="_blank" rel="noreferrer">B registered at 10:22:54 UTC ↗</a>
-</div><div class="sources">
-<a href="https://explorer.testnet.arc.io/tx/0x1a738b117f77f9a160f84b426b7a7d85a40dd153808c1e8f46a4459df5845bbf" target="_blank" rel="noreferrer">B’s opening ↗</a>
-<a href="https://github.com/dolepee/sealed-grant/blob/main/proof/RESCUE.md" target="_blank" rel="noreferrer">Reproduce the test ↗</a>
+<div><b>Supplier A</b><small>15m 59s early</small></div>
+<a href="https://suiscan.xyz/testnet/object/0x02dd2b483141defa25e758de414ae494c4a8a91dd403d74a9a74c8715063bc2d" target="_blank" rel="noreferrer">Morse<span class="sr-only"> file for supplier A</span> ↗</a>
+<a href="https://aggregator.walrus-testnet.walrus.space/v1/blobs/3Rhp_bADtazPzkDKYkRIgqMVEZsietQmfg7zmIfGGlk" target="_blank" rel="noreferrer">Walrus<span class="sr-only"> blob for supplier A</span> ↗</a>
+<a href="https://explorer.testnet.arc.io/tx/0xc7e0e20609e5a4456778b8d9bd9c4bbe68f4b765e2d54a59adb2e1548e4f7090" target="_blank" rel="noreferrer">Arc · 10:21:55 UTC<span class="sr-only"> for supplier A</span> ↗</a>
 </div>
-<p>The buyer chose two suppliers in advance. The contract compares prices and pays an advance, not a completed job. Someone must act before expiry. Rescue is not automatic.</p>
+<div class="sources">
+<div><b>Supplier B</b><small>15m early</small></div>
+<a href="https://suiscan.xyz/testnet/object/0xe9b18462d964dfefdb46ea2b36bf17f1dd916febdca1426d329773e99c31a8d6" target="_blank" rel="noreferrer">Morse<span class="sr-only"> file for supplier B</span> ↗</a>
+<a href="https://aggregator.walrus-testnet.walrus.space/v1/blobs/E29xMl15evHUXd1XCHZgQdGLUqJePc0KxCvi-SrEEJw" target="_blank" rel="noreferrer">Walrus<span class="sr-only"> blob for supplier B</span> ↗</a>
+<a href="https://explorer.testnet.arc.io/tx/0xbcfa083adc3798e9504c17f2983ede512b2e144c0e8d005f84272cb313978f01" target="_blank" rel="noreferrer">Arc · 10:22:54 UTC<span class="sr-only"> for supplier B</span> ↗</a>
+</div>
+<div class="more"><a href="https://explorer.testnet.arc.io/tx/0x1a738b117f77f9a160f84b426b7a7d85a40dd153808c1e8f46a4459df5845bbf" target="_blank" rel="noreferrer">B’s opening ↗</a><a href="https://github.com/dolepee/sealed-grant/blob/main/proof/RESCUE.md" target="_blank" rel="noreferrer">Reproduce the test ↗</a></div></section>
+<p class="scope">The buyer preselected two suppliers. The advance does not prove delivery. Someone must act before expiry. Rescue is not automatic.</p>
 </section>
 <section id="result" hidden tabindex="-1" aria-live="polite"></section>
 <details id="own"><summary>Check a round or prepare a rescue</summary>

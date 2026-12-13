@@ -38,7 +38,7 @@ function slot(card,k,r){
 }
 function showRescue({s,outcome,early,expired,receipt,files}){
  out.className='';out.replaceChildren()
- const panel=add('div','',out,'verdict')
+ const panel=add('div','',out,'verdict replay')
  add('p','REFUNDED ROUND · DEC 10 · ARC TESTNET',panel,'tag')
  add('h2','One caller could open both quotes.',panel)
  add('p','Neither price was open. One simulated call opened both and paid the lower bidder without the buyer or suppliers signing again. The real refund stands.',panel)
@@ -63,6 +63,12 @@ function showRescue({s,outcome,early,expired,receipt,files}){
  const actions=add('div','',out,'next')
  button(actions,'See an actual award in another round',()=>run('award'),'primary')
  link(actions,'View the real refund ↗',receipt.explorer)
+ actions.append(record.querySelector('.other-award').cloneNode(true))
+ // Filing times are the dated record, not an extra claim about this recheck.
+ const filings=record.querySelector('.register').cloneNode(true)
+ filings.querySelector('h3').id='checkedFilings'
+ filings.setAttribute('aria-labelledby','checkedFilings')
+ out.append(filings)
  const d=add('details','')
  add('summary','Inspect the simulation and payment',d)
  add('p','This is a synthetic control. Both prices were still sealed at the starting block. The later real opening of B was not part of this simulation. The evidence does not establish intent.',d)
@@ -110,7 +116,7 @@ function render(r,input,block){
  const ok=complete&&(!s.done||payout)
  out.className=ok?'':'warn'
  const verdict=add('div','',out,'verdict')
- add('p',(historical?'HISTORICAL SIMULATION':s.done?(s.contract===cases.refund.contract?'SEPARATE REFUND ROUND':'CLOSED ROUND'):'OPEN ROUND')+(payout?' · SETTLEMENT ':' · BLOCK ')+(payout?.block??s.block).toLocaleString('en-US'),verdict,'tag')
+ add('p',(historical?'HISTORICAL SIMULATION':s.done?(s.contract===cases.refund.contract?'REFUNDED ROUND':s.contract===cases.award.contract?'AWARDED ROUND':'CLOSED ROUND'):'OPEN ROUND')+(payout?' · SETTLEMENT ':' · BLOCK ')+(payout?.block??s.block).toLocaleString('en-US'),verdict,'tag')
  const kind=plan.kind
  const title= !complete&&kind!=='WAIT_BEACON'?'Quote evidence incomplete.':
  s.done&&!payout?'Payment not verified':
@@ -209,7 +215,7 @@ function preview(){
  if(location.hash!=='#rescue')history.replaceState(null,'','#rescue')
  for(const b of document.querySelectorAll('.choices button'))b.setAttribute('aria-pressed',String(b.id==='rescue'))
  out.hidden=true;out.replaceChildren();record.hidden=false
- live.textContent='Optional browser check using Arc testnet, Walrus and drand. No wallet. Nothing is signed or sent.'
+ live.textContent='Optional check with Arc testnet, Walrus and drand. No wallet or signature.'
  window.scrollTo(0,0)
 }
 async function runReplay(provider='arc'){
@@ -222,6 +228,7 @@ async function runReplay(provider='arc'){
  const message=add('p','Starting a fresh check…',live)
  add('progress','',live).setAttribute('aria-label','Checking the public record')
  add('p','Using '+label+'. The figures above are still the recorded example.',live)
+ if(live.getBoundingClientRect().bottom>innerHeight)live.scrollIntoView({block:'center'})
  try{
   const result=await replay(text=>{message.textContent=text},arcReader(provider))
   showRescue(result)
@@ -231,10 +238,10 @@ async function runReplay(provider='arc'){
   window.scrollTo(0,0)
  }catch(e){
   live.replaceChildren()
-  add('b','Live check not verified.',live)
+  add('b',e.message==='READ_LIMIT'?(provider==='arc'?'Arc’s public connection is busy.':'dRPC is busy.'):'Live check not verified.',live)
   const transport=transportIssue(e)
   const reason={
-   READ_LIMIT:label+' limited this request.',
+   READ_LIMIT:'The provider limited this request. This is not a failed quote check.',
    ARC_HISTORY:label+' could not supply the historical block or state.',
    ARC_BATCH_UNAVAILABLE:label+' did not return a complete, valid set of contract reads.',
    ARC_UNAVAILABLE:label+' did not return a valid RPC response.',
@@ -251,9 +258,10 @@ async function runReplay(provider='arc'){
   add('small','Stopped at: '+message.textContent,live)
   if(transport&&provider==='arc'){
    button(live,'Restart with dRPC',()=>runReplay('drpc'),'primary')
-   add('p','This sends the same public Arc queries to dRPC instead. Every check starts again.',live)
+   add('p','This repeats the full check through a second public Arc provider. Nothing is signed.',live)
   }
-  if(live.getBoundingClientRect().bottom>innerHeight)live.scrollIntoView({block:'center'})
+  live.focus({preventScroll:true})
+  if(live.getBoundingClientRect().bottom>innerHeight||live.getBoundingClientRect().top<0)live.scrollIntoView({block:'center'})
  }finally{
   busy=false;controls.forEach(b=>b.disabled=false)
  }
@@ -278,7 +286,7 @@ async function run(id){
  for(const b of buttons){b.disabled=true;b.setAttribute('aria-pressed',String(b.id===id))}
  out.hidden=false;out.className='pending';out.replaceChildren();out.focus({preventScroll:true})
  const status=add('div','',out,'verdict')
- add('div',block?'HISTORICAL SIMULATION · DEC 10':id==='refund'?'SEPARATE REFUND ROUND · DEC 10':id==='award'?'RECORDED AWARD · DEC 10':'PUBLIC RECORD',status,'tag')
+ add('div',block?'HISTORICAL SIMULATION · DEC 10':id==='refund'?'REFUNDED ROUND · DEC 10':id==='award'?'RECORDED AWARD · DEC 10':'PUBLIC RECORD',status,'tag')
  add('h2',block?'Can A’s quote still count?':id==='award'?'Who got the advance?':id==='refund'?'Was the advance returned?':'Checking the record',status)
  const loading=add('p','Connecting to public sources…',status)
  add('progress','',out).setAttribute('aria-label','Reading public evidence')

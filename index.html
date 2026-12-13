@@ -18,15 +18,15 @@
 <section class="purchase" aria-labelledby="question">
 <div class="story">
 <p class="folio">Sealed procurement <span>•</span> Arc testnet</p>
-<h1 id="question">Two sealed bids.<br><em>Who can open them?</em></h1>
-<p class="explain">The buyer got a full refund. With 4m 25s left, one caller could have opened both quotes and paid the lower bidder in a single transaction.</p>
-<nav aria-label="Independent review"><a class="case-action" href="review.html#rescue">Replay the missed award <span aria-hidden="true">→</span></a><a href="review.html#recover">Recover the missing quote</a></nav>
-<p class="note">Recorded example · Optional live check · No wallet</p>
+<h1 id="question">Two sealed bids.<br><em>No winner.</em></h1>
+<p class="explain">Both suppliers filed on time. Only one price opened, so the buyer got a full refund. See how anyone could have opened both quotes and paid the lower bidder in one call.</p>
+<nav aria-label="Independent review"><a class="case-action" href="review.html#rescue">Replay the missed award <span aria-hidden="true">→</span></a></nav>
+<p class="note">Recorded simulation · No wallet required</p>
 </div>
 <div class="sheet">
-<div class="docket"><span>Refunded purchase</span><time datetime="2026-12-10">10 Dec 2026</time></div>
-<h2>Before either price opened</h2>
-<p class="budget">Advance in escrow <strong>0.10 test USDC</strong></p>
+<div class="docket"><span>Refunded round</span><time datetime="2026-12-10">10 Dec 2026</time></div>
+<h2>Opening window</h2>
+<p class="budget">Buyer’s advance <strong>0.10 test USDC</strong></p>
 <div class="quotes">
 <div class="sealed"><span>Supplier A</span><strong>Sealed</strong>
 <svg aria-hidden="true" viewBox="0 0 160 94" fill="none">
@@ -47,14 +47,20 @@
 </svg>
 </div>
 </div>
-<div class="clock"><b>4m 25s</b><span>left to open both quotes<br>at block 76,583,089.</span></div>
+<div class="clock"><b>4m 25s</b><span>remaining to open both<br>at block 76,583,089</span></div>
 </div>
 </section>
-<div class="mechanism"><h2>Why one call matters</h2><p>Morse records the files on Walrus. After the public drand signal, one caller can open both quotes and settle on Arc. Either all three steps succeed or none does. No private release key is needed from the buyer.</p></div>
+<section class="mechanism" aria-labelledby="rule">
+<h2 id="rule">How it works</h2>
+<ol>
+<li><b>Seal the quotes</b>Morse records each encrypted quote on Walrus.</li>
+<li><b>Open in public</b>Once the drand beacon releases the key, anyone can open both quotes before expiry.</li>
+<li><b>Settle on Arc</b>The lower bid wins only if both quotes open in time. Otherwise the buyer gets a refund.</li>
+</ol></section>
 
-<section id="verify-outcomes" aria-labelledby="compare-title"><div class="eyebrow">CLOSED ROUNDS / ARC TESTNET</div><h2 id="compare-title">Two outcomes, one rule</h2><p>Compare two synthetic purchases on Arc testnet. When both prices open in time, the lower bid wins. Otherwise the buyer gets the full advance back.</p><div class="cases">
-<article><small>10 DECEMBER 2026 · BOTH QUOTES OPENED</small><h3>The lower price won</h3><p>A received <strong>0.08</strong>; the buyer got <strong>0.02</strong> back. The payment was an advance, not proof of delivery.</p><a href="review.html#award">Check both openings and the payment ↗</a><a class="case-action" href="portal.html#contract=0xb3f2db75e7f7e71f3785c6773bfa9ff73f752865&amp;scope=0x8855fa1b2d4bd6fe93a736ac63343e676b665425da366aae55ea749ddc4419cd&amp;terms=Synthetic+testnet+rehearsal+only%3A+two+prequalified+suppliers+quote+the+same+three-page+accessibility+review.+Award+goes+to+lowest+verified+quote+only+when+both+registered+quotes+open.+No+real+vendor+or+deliverable.">Inspect the original award record</a><a href="https://explorer.testnet.arc.io/tx/0xfa1056d718df3953a35027272e2963e75f10b1cc4f4be40c9dbda5b5a9e2b67f">View settlement transaction on Arc ↗</a></article>
-<article><small>ONLY B OPENED</small><h3>No supplier was paid</h3><p>Both suppliers registered, but only B opened in time. After expiry, the buyer got the full <strong>0.10</strong> back.</p><a href="review.html#refund">Check the full refund ↗</a><a class="case-action" href="portal.html#contract=0xAd9969a2Ba75ddCcfdd122f1f0d3136161e79C61&amp;scope=0x7b77555e3175ea7676828b0f687872af86bf81e67616c5146f0515afa0205599&amp;terms=Sealed+Grant+testnet+rehearsal%3A+same+three-page+accessibility+check.+Both+vendors+quote+this+exact+public+scope.+If+only+one+opens%2C+return+the+entire+advance.+Synthetic+scope+and+faucet+tokens.">Inspect the original refund record</a><a href="https://explorer.testnet.arc.io/tx/0x72142f80da2f97f78b78c0640f6a3ad44208cb5d2f28d98f1a782e6888f60ebf">View settlement transaction on Arc ↗</a></article></div>
+<section id="verify-outcomes" aria-labelledby="compare-title"><div class="eyebrow">CLOSED ROUNDS / ARC TESTNET</div><h2 id="compare-title">Two outcomes, one rule</h2><p>These are two real settlements for synthetic purchases on December 10. Amounts are in test USDC.</p><div class="cases">
+<article><small>AWARDED ROUND · BOTH OPENED</small><h3>The lower price won</h3><p>A received <strong>0.08</strong>; the buyer got <strong>0.02</strong> back. The payment was an advance, not proof of delivery.</p><a href="review.html#recover">Recover the missing quote</a><a href="review.html#award">Check both openings and the payment ↗</a><a class="case-action" href="portal.html#contract=0xb3f2db75e7f7e71f3785c6773bfa9ff73f752865&amp;scope=0x8855fa1b2d4bd6fe93a736ac63343e676b665425da366aae55ea749ddc4419cd&amp;terms=Synthetic+testnet+rehearsal+only%3A+two+prequalified+suppliers+quote+the+same+three-page+accessibility+review.+Award+goes+to+lowest+verified+quote+only+when+both+registered+quotes+open.+No+real+vendor+or+deliverable.">Inspect the original award record</a><a href="https://explorer.testnet.arc.io/tx/0xfa1056d718df3953a35027272e2963e75f10b1cc4f4be40c9dbda5b5a9e2b67f">View settlement transaction on Arc ↗</a></article>
+<article><small>REFUNDED ROUND · ONLY B OPENED</small><h3>No supplier was paid</h3><p>Both suppliers registered, but only B opened in time. After expiry, the buyer got the full <strong>0.10</strong> back.</p><a href="review.html#refund">Check the full refund ↗</a><a class="case-action" href="portal.html#contract=0xAd9969a2Ba75ddCcfdd122f1f0d3136161e79C61&amp;scope=0x7b77555e3175ea7676828b0f687872af86bf81e67616c5146f0515afa0205599&amp;terms=Sealed+Grant+testnet+rehearsal%3A+same+three-page+accessibility+check.+Both+vendors+quote+this+exact+public+scope.+If+only+one+opens%2C+return+the+entire+advance.+Synthetic+scope+and+faucet+tokens.">Inspect the original refund record</a><a href="https://explorer.testnet.arc.io/tx/0x72142f80da2f97f78b78c0640f6a3ad44208cb5d2f28d98f1a782e6888f60ebf">View settlement transaction on Arc ↗</a></article></div>
 <p><a href="review.html#lookup">Check a different public round ↗</a></p><p>The original receipt desk needs its API. The recovery and payment checks above instead use public Arc, Walrus and drand data directly.</p>
 <details><summary>Separate tests: one supplier registered, and an empty round refunded</summary><p>In a different round, one supplier <a href="https://explorer.testnet.arc.io/tx/0xd0561f2306ce1e767410fbedf6dc7537a8d1333f278478faef54f52a2caa66d9">registered through MetaMask</a>. Its 1,064 encrypted bytes matched on retrieval. No second supplier registered; the <a href="https://explorer.testnet.arc.io/tx/0x561d099dab18fa3597fed6ebb04881346274784a23492e58e55c156e4d2efd1e">0.10 refund</a> was not a two-supplier award.</p><p>A separate <a href="https://explorer.testnet.arc.io/tx/0xdc8d17052f6e1903f1e377506d6b838132d2371bd96fc9f2a9deae46130d6929">empty round</a> returned 0.10 with neither supplier registered.</p></details></section>
 <details class="archive"><summary>Earlier records and offline tools</summary><p class="lead">Earlier reference round: the two prices opened after the bid deadline and the lower offer won. Its archived files are a separate example, not the December 10 check.</p>

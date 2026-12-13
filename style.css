@@ -57,3 +57,35 @@ header img[src="logo.svg"]{width:1.18em;height:1.18em;vertical-align:-.23em;marg
 @media(max-width:770px){.home header{padding-block:12px}.purchase{display:block;padding:30px 0}.home h1{font-size:clamp(43px,9.2vw,62px)}.folio{margin-bottom:12px;font-size:10.5px}.explain{font-size:16px;line-height:1.5;margin:14px 0 18px}.sheet{margin-top:24px}.mechanism{display:block;padding:24px 0}.mechanism p{margin-top:12px}.home .cases{grid-template-columns:1fr}.home .cases article{padding:18px}.home .brand{font-size:20px}.jump{font-size:13px}.quotes{margin:16px 0;padding:15px 0}.sheet h2{margin:10px 0 7px}.home .note{font-size:12px}.quotes strong{margin-top:7px}.quotes small{margin:4px 0 10px}}
 @media(max-width:480px){.home nav[aria-label="Independent review"] .case-action{width:100%}.home nav[aria-label="Independent review"]{gap:0}.home nav[aria-label="Independent review"] a:not(.case-action){font-size:14px}.quotes svg{max-width:100px}.sheet{padding:16px}.home .cases article>a{padding:11px 0}.quotes>div>span:first-child{font-size:10px}}
 @media(max-width:355px){.home h1{font-size:37px}.home header{gap:4px}.home .brand{font-size:18px}.docket{font-size:9px}.budget{font-size:13px}.clock{gap:8px}.clock span{font-size:12px}.clock b{font-size:22px}}
+.home header{padding-block:12px}
+.home .jump{display:flex;align-items:center;min-height:44px}
+.home h1{font-size:clamp(42px,5.4vw,76px);line-height:1.08}
+.purchase{padding-block:clamp(34px,4vw,60px)}
+.story .explain{max-width:43ch;text-wrap:pretty;line-height:1.5}
+.story nav[aria-label] .case-action{gap:36px}
+.home .note{margin-top:12px;font-size:14px}
+.quotes{margin:20px 0}
+.clock b{font:550 29px/1.15 system-ui,sans-serif;letter-spacing:-.035em}
+.mechanism{display:block;padding:28px 0 34px}
+.mechanism h2{font-size:31px}
+.mechanism ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%;list-style:none;padding:0;margin:21px 0 0;counter-reset:step}
+.mechanism li{position:relative;padding-left:32px;color:#364e44;text-wrap:pretty;font-size:15px;counter-increment:step}
+.mechanism li:before{position:absolute;left:0;top:3px;content:counter(step,decimal-leading-zero);color:#925018;font:600 14px/1.5 ui-monospace,monospace}
+.mechanism b{display:block;font-size:17px;color:#153b30;margin-bottom:5px}
+.home .cases article>a,.home summary{min-height:44px;padding-block:11px}
+.home .cases h3{font-weight:400;font-size:30px;letter-spacing:-.025em}
+.home .cases article:nth-child(2) a:first-of-type,.home .cases a[href$="#award"]{font-size:16px;font-weight:700}
+.home .cases article a[href$="#recover"]{font-size:14px;font-weight:500}
+.home .cases article{display:flex;flex-direction:column;align-items:flex-start}
+@media(max-width:770px){
+ .home header{padding-block:7px}
+ .purchase{padding:25px 0}
+ .home h1{font-size:clamp(34px,11.35vw,62px)}
+ .story .explain{margin:14px 0 17px}
+ .sheet{margin-top:22px}
+ .mechanism ol{grid-template-columns:auto;gap:18px}
+ .home .note{font-size:13px;margin-top:9px}
+ .clock b{font-size:23px}
+ .quotes{padding-block:12px;margin:15px 0}
+ .quotes svg{margin:8px 0}
+}
